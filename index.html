@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wi Pro — Nền tảng Quản lý KH</title>
+<style>
+/* @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap'); */
+:root{
+  --bg:#FFFFFF;--sidebar-bg:#213145;--surface:#FFFFFF;--surface2:#FEF6F5;
+  --border:#E2DCDB;--text:#0B1C30;--text2:#4A3E3C;--text3:#9E8A88;
+  --accent:#C41C16;--accent-bg:#FFDAD5;
+  --red:#E24B4A;--red-bg:#FCF3F3;
+  --amber:#BA7517;--amber-bg:#FAEEDA;
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+
+/* LOGIN */
+#login-screen{height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d1b2e 0%,#1a2d45 60%,#0f1c2e 100%)}
+.lc{background:#fff;border-radius:16px;padding:40px 36px;width:380px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+.lc-logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;margin:0 auto 20px;letter-spacing:-.5px}
+.lc-title{text-align:center;font-size:18px;font-weight:600;margin-bottom:4px}
+.lc-sub{text-align:center;font-size:12px;color:var(--text3);margin-bottom:28px}
+.lc-lbl{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+.lc-inp{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;margin-bottom:14px;transition:border-color .15s}
+.lc-inp:focus{border-color:var(--accent)}
+.lc-btn{width:100%;padding:11px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-top:4px}
+.lc-btn:hover{opacity:.9}
+.lc-err{background:var(--red-bg);color:var(--red);border-radius:7px;padding:8px 12px;font-size:12px;margin-bottom:12px;display:none}
+.lc-hint{text-align:center;font-size:11px;color:var(--text3);margin-top:16px}
+.lc-hint code{background:var(--surface2);padding:1px 5px;border-radius:4px;font-size:11px}
+
+/* APP */
+#app{height:100vh;display:flex;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:52px;background:var(--sidebar-bg);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px;flex-shrink:0;z-index:10}
+.nav-logo{width:32px;height:32px;border-radius:8px;background:#C41C16;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff;margin-bottom:12px}
+.nav-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#8A9A9E;font-size:16px;transition:all .15s}
+.nav-icon:hover,.nav-icon.active{background:#2A2020;color:#fff}
+.nav-icon.active{background:#C41C16}
+.nav-spacer{flex:1}
+.nav-av{width:30px;height:30px;border-radius:50%;background:#2A2020;border:1.5px solid #3E2828;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#C4A8A8;cursor:pointer}
+
+/* CUSTOMER LIST */
+.kh-panel{width:280px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.kh-hdr{padding:16px 14px 10px;border-bottom:1px solid var(--border)}
+.kh-hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kh-title{font-size:13px;font-weight:600}
+.kh-add{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:16px;color:var(--text2);display:flex;align-items:center;justify-content:center}
+.kh-search{width:100%;padding:6px 10px 6px 28px;border:1px solid var(--border);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:12px;background:var(--surface2);color:var(--text);outline:none}
+.sw{position:relative}
+.si{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text3)}
+.kh-sort-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 4px;font-size:11px;color:var(--text3)}
+.sort-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);transition:all .15s}
+.sort-btn.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.kh-filters{display:flex;gap:4px;padding:10px 14px 8px;border-bottom:1px solid var(--border);overflow-x:auto}
+.kh-filters::-webkit-scrollbar{display:none}
+.kf{font-size:11px;padding:4px 9px;border-radius:20px;border:1px solid var(--border);cursor:pointer;white-space:nowrap;color:var(--text2);background:transparent;font-family:'DM Sans',sans-serif}
+.kf.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.kh-list{flex:1;overflow-y:auto}
+.kh-list::-webkit-scrollbar{width:4px}
+.kh-list::-webkit-scrollbar-thumb{background:#E8D0CE;border-radius:2px}
+.kh-item{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 14px;cursor:pointer;border-bottom:1px solid #EDE5E4;transition:background .1s;position:relative;min-height:36px}
+.kh-item:hover{background:#FDF8F7}
+.kh-item.active{background:var(--accent-bg)}
+.kh-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:0 2px 2px 0}
+.kh-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;position:relative;letter-spacing:-.3px}
+.kh-info{flex:1;min-width:0;display:flex;align-items:baseline;gap:5px;overflow:hidden}
+.kh-name{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.kh-aum{font-size:10px;color:var(--text3);white-space:nowrap;flex-shrink:0}
+.kh-sep{font-size:9px;color:#D0C8C7;flex-shrink:0}
+.kh-acct{font-size:10px;color:var(--text3);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
+.kh-prios{display:flex;align-items:center;gap:3px;flex-shrink:0;margin-left:auto}
+.kh-pill{display:flex;align-items:center;gap:2px;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;white-space:nowrap;line-height:1.5}
+.kh-pill.p-red{background:var(--red-bg);color:var(--red)}
+.kh-pill.p-amb{background:var(--amber-bg);color:var(--amber)}
+.kh-pill.p-grn{background:var(--green-bg);color:var(--green)}
+.kh-pill.p-blu{background:var(--blue-bg);color:var(--blue)}
+.badge{font-size:9px;font-weight:600;padding:2px 5px;border-radius:8px;white-space:nowrap}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-amb{background:var(--amber-bg);color:var(--amber)}
+.b-grn{background:var(--green-bg);color:var(--green)}
+.b-blu{background:var(--blue-bg);color:var(--blue)}
+.online-dot{width:6px;height:6px;border-radius:50%;background:#22C55E;border:1.5px solid #fff;position:absolute;bottom:0;right:0}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.demo-note{background:var(--sidebar-bg);color:#888;font-size:11px;text-align:center;padding:6px}
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;flex-shrink:0}
+.tb-kh{display:flex;align-items:center;gap:10px;flex:1}
+.tb-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.tb-name{font-size:14px;font-weight:500}
+.tb-sub{font-size:11px;color:var(--text3)}
+.tb-actions{display:flex;gap:6px;align-items:center}
+.tb-btn{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:5px}
+.tb-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tb-btn:hover:not(.primary){background:var(--surface2)}
+.df{display:flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border);border-radius:7px;background:var(--surface2)}
+.df.on{border-color:var(--accent);background:var(--accent-bg)}
+.df-lbl{font-size:11px;color:var(--text3);white-space:nowrap}
+.df-inp{border:none;background:transparent;font-family:'DM Mono',monospace;font-size:11px;color:var(--text);outline:none;cursor:pointer;width:96px}
+.df-inp::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer}
+.df-sep{font-size:11px;color:var(--text3)}
+.df-clr{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:12px}
+.df-clr:hover{color:var(--red)}
+.content{flex:1;overflow-y:auto;padding:16px 20px;display:flex;gap:14px}
+
+/* LEFT COL */
+.left-col{display:flex;flex-direction:column;gap:12px;width:220px;flex-shrink:0}
+.sc{background:var(--surface);border-radius:10px;border:1px solid var(--border);padding:12px 14px}
+.sc-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.sc-val{font-size:20px;font-weight:500;font-family:'DM Mono',monospace}
+.sc-sub{font-size:11px;margin-top:3px}
+.tr-up{color:var(--green)}.tr-dn{color:var(--red)}.tr-fl{color:var(--text3)}
+.mini-chart{display:flex;align-items:flex-end;gap:2px;height:28px;margin-top:8px}
+.bar{width:100%;border-radius:2px 2px 0 0;background:#E8D0CE}
+.bar.hi{background:var(--accent)}
+.prod-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.prod-tag{font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid var(--border);color:var(--text2)}
+.prod-tag.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.tier-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;margin-top:6px}
+
+/* CENTER COL */
+.center-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.sec-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:2px}
+.ac{background:var(--surface);border-radius:10px;border:1px solid var(--border);overflow:hidden;transition:border-color .15s,opacity .22s ease,transform .22s ease}
+.ac:hover{border-color:#D4A8A6}
+.ac.ac-resolving{opacity:0;transform:scale(.97) translateY(-2px);pointer-events:none}
+.ac.urgent{border-left:3px solid var(--red)}
+.ac.warning{border-left:3px solid var(--amber)}
+.ac.opp{border-left:3px solid var(--accent)}
+.ac.info{border-left:3px solid var(--blue)}
+.ac-top{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.ac-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ac-body{flex:1;min-width:0}
+.ac-title-txt{font-size:12px;font-weight:500;line-height:1.35}
+.ac-meta{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.ac-tag{font-size:10px;padding:1px 6px;border-radius:8px}
+.ac-time{font-size:10px;color:var(--text3);flex-shrink:0;white-space:nowrap}
+.ac-footer{display:flex;align-items:center;gap:7px;padding:4px 12px 10px;background:var(--surface)}
+.ac-expand{font-size:10px;color:var(--text3);margin-left:auto;cursor:pointer;padding:2px 6px;border-radius:5px;border:1px solid var(--border);user-select:none}
+.ac-expand:hover{background:var(--surface2);color:var(--accent)}
+.ac-detail{padding:10px 12px 12px;border-top:1px solid var(--border);background:var(--surface2);display:none}
+.ac-detail.open{display:block}
+.ac-why{font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:8px;word-break:break-word}
+.ac-act{font-size:11px;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:8px 10px;line-height:1.6;word-break:break-word}
+.ac-act-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#C41C16;margin-bottom:4px;font-weight:600}
+.ac-btn{padding:5px 11px;border-radius:6px;border:none;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s}
+.ac-btn-done{background:#EAF3DE;color:#3B6D11}.ac-btn-done:hover{background:#d4ecc2}
+.ac-btn-skip{background:#E8F2FF;color:#3D5A7A}.ac-btn-skip:hover{background:#D4E8F8}
+.ac-btn.acted{cursor:default;opacity:.7}
+
+/* RIGHT COL */
+.right-col{width:240px;flex-shrink:0;display:flex;flex-direction:column;gap:12px}
+.cplt-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;color:var(--text)}
+.cplt-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cplt-dot{width:6px;height:6px;border-radius:50%;background:#C41C16;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.cplt-title{font-size:12px;font-weight:500;color:var(--text)}
+.cplt-prompt{font-size:11px;color:var(--text3);line-height:1.5;margin-bottom:10px}
+.cplt-sug{background:var(--surface2);border-radius:7px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font-size:11px;color:var(--text2);line-height:1.4;transition:background .15s}
+.cplt-sug:hover{background:var(--accent-bg)}
+.cplt-sug:last-child{margin-bottom:0}
+.cs-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.stat-mini{display:flex;gap:6px;margin-top:8px}
+.stat-item{text-align:center;flex:1}
+.stat-num{font-size:18px;font-weight:500}
+.stat-lbl{font-size:10px;color:var(--text3)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px;color:var(--text3);font-size:12px;text-align:center;gap:8px}
+.empty-icon{font-size:28px;opacity:.4}
+
+
+
+
+
+/* SMART COPILOT TABS */
+.cp-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.cp-tab{flex:1;padding:9px 4px;font-size:11px;font-weight:500;color:var(--text3);cursor:pointer;text-align:center;border-bottom:2px solid transparent;transition:all .15s;background:transparent;border:none;font-family:'DM Sans',sans-serif}
+.cp-tab:hover{color:var(--text2)}
+.cp-tab.on{color:var(--accent);border-bottom:2px solid var(--accent)}
+.cp-portrait-badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent-bg);border:1px solid var(--accent);border-radius:8px;padding:8px 12px;margin-bottom:12px;width:100%}
+.cp-portrait-code{font-size:11px;font-weight:700;color:var(--accent);font-family:'DM Mono',monospace;background:var(--surface2);padding:2px 7px;border-radius:5px}
+.cp-portrait-name{font-size:12px;font-weight:600;color:var(--text);flex:1}
+.cp-portrait-kvrr{font-size:10px;color:var(--text3)}
+.cp-insight-sec{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin:12px 0 6px;display:flex;align-items:center;gap:5px}
+.cp-insight-sec::after{content:'';flex:1;height:1px;background:var(--border)}
+.cp-pain{background:var(--red-bg);border:1px solid #F5C6C6;border-radius:7px;padding:8px 10px;margin-bottom:8px;font-size:11px;color:var(--red);line-height:1.5}
+.cp-pain-lbl{font-size:9px;color:var(--red);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;font-weight:600}
+.cp-xsell-card{background:var(--surface2);border-radius:8px;padding:9px 11px;margin-bottom:7px;border-left:3px solid var(--accent);cursor:pointer;transition:background .15s}
+.cp-xsell-card:hover{background:var(--accent-bg)}
+.cp-xsell-card.cs2{border-left-color:#BA7517}
+.cp-xsell-card.cs3{border-left-color:#3B6D11}
+.cp-xsell-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;font-weight:600}
+.cp-xsell-prod{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.cp-xsell-why{font-size:11px;color:var(--text2);line-height:1.4}
+.cp-xsell-script{font-size:11px;color:var(--accent);font-style:italic;margin-top:5px;line-height:1.45;border-top:1px solid var(--border);padding-top:5px}
+.cp-gap-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.cp-gap-chip{font-size:10px;padding:3px 9px;border-radius:14px;border:1px dashed var(--border);color:var(--text3);cursor:pointer;transition:all .15s}
+.cp-gap-chip:hover{border-color:var(--accent);color:var(--accent)}
+.cp-briefing{background:var(--surface2);border-radius:8px;padding:12px 13px}
+.cp-brief-row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border)}
+.cp-brief-row:last-child{border-bottom:none}
+.cp-brief-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.cp-brief-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;font-weight:600}
+.cp-brief-val{font-size:11px;color:var(--text2);line-height:1.5}
+.cp-brief-val b{color:var(--text)}
+.cp-brief-val .hi{color:var(--red)}
+.cp-brief-val .ok{color:var(--green)}
+.cp-brief-val .warn{color:var(--amber)}
+.cp-brief-opener{background:var(--accent-bg);border:1px solid var(--accent);border-radius:7px;padding:8px 11px;margin-top:10px;font-size:11px;color:var(--accent);line-height:1.55;font-style:italic}
+.cp-brief-opener-lbl{font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;font-weight:600}
+
+/* APPOINTMENT PAGE (Đặt hẹn) */
+.sl-add-btn{padding:9px 16px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+.sl-add-btn:hover{opacity:.88}
+.appt-row{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid #EDE5E4;min-height:36px}
+.appt-row:last-child{border-bottom:none}
+.appt-row:hover{background:#FDF8F7}
+/* compact date+time block */
+.appt-date{flex-shrink:0;width:74px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.appt-date-d{font-size:12px;font-weight:700;font-family:'DM Mono',monospace;color:var(--text);white-space:nowrap}
+.appt-date-m{display:none}
+.appt-time{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;white-space:nowrap}
+/* single-line body */
+.appt-body{flex:1;min-width:0;display:flex;align-items:center;gap:7px}
+.appt-kh{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;flex-shrink:0}
+.appt-type-tag{font-size:9px;padding:1px 7px;border-radius:8px;color:#fff;font-weight:600;white-space:nowrap;flex-shrink:0}
+.appt-topic{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.appt-prods{display:flex;gap:3px;flex-shrink:0}
+.appt-prod-chip{font-size:9px;padding:1px 6px;border-radius:8px;background:var(--accent-bg);color:var(--accent);white-space:nowrap}
+.appt-result{font-size:9px;padding:1px 7px;border-radius:8px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.appt-note{display:none}
+.appt-actions{display:flex;gap:4px;flex-shrink:0}
+.appt-act-btn{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:11px;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.appt-act-btn:hover{background:var(--surface2);color:var(--accent);border-color:var(--accent)}
+.appt-act-btn.del:hover{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+.appt-empty{text-align:center;padding:48px 20px;color:var(--text3);font-size:12px;line-height:1.7}
+
+/* LIBRARY VIEW */
+.lib-group{margin-bottom:20px}
+.lib-group-hdr{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;padding:6px 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.lib-group-hdr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.lib-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer;transition:background .12s;text-decoration:none;color:inherit}
+.lib-item:hover{background:var(--accent-bg)}
+.lib-item:hover .lib-arrow{opacity:1;transform:translateX(2px)}
+.lib-item-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.lib-item-body{flex:1;min-width:0}
+.lib-item-title{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-item-tag{font-size:9px;padding:1px 6px;border-radius:6px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.lib-arrow{font-size:11px;color:var(--text3);opacity:0;transition:all .15s;flex-shrink:0}
+.lib-empty{text-align:center;padding:48px 20px;color:var(--text3);font-size:12px}
+
+/* SCHEDULE MODAL */
+#sched-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:950;display:none;align-items:center;justify-content:center}
+#sched-ov.open{display:flex}
+#sched-modal{background:#fff;border-radius:14px;width:420px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.sm-hdr{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sm-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.sm-close{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text2);display:flex;align-items:center;justify-content:center}
+.sm-body{padding:18px 20px}
+.sm-row{margin-bottom:14px}
+.sm-lbl{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+.sm-inp{width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .15s;background:#fff}
+.sm-inp:focus{border-color:var(--accent)}
+.sm-inp[readonly]{background:var(--surface2);color:var(--text2)}
+.sm-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.sm-type-wrap{display:flex;gap:7px;flex-wrap:wrap}
+.sm-type{padding:6px 13px;border-radius:20px;border:1px solid var(--border);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);transition:all .15s}
+.sm-type.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sm-footer{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--border)}
+.sm-btn-cancel{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;color:var(--text2)}
+.sm-btn-save{padding:8px 20px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+.sm-btn-save:hover{opacity:.88}
+
+/* NOTE MODAL (Ghi chú KH) */
+#note-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:950;display:none;align-items:center;justify-content:center}
+#note-ov.open{display:flex}
+#note-modal{background:#fff;border-radius:14px;width:460px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.note-list{max-height:280px;overflow-y:auto;margin-bottom:14px}
+.note-list::-webkit-scrollbar{width:4px}
+.note-list::-webkit-scrollbar-thumb{background:#E8D0CE;border-radius:2px}
+.note-item{background:var(--surface2);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.note-item:last-child{margin-bottom:0}
+.note-text{font-size:12px;color:var(--text);line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.note-meta{font-size:10px;color:var(--text3);margin-top:7px;display:flex;justify-content:space-between;align-items:center}
+.note-del{cursor:pointer;color:var(--text3);padding:2px 6px;border-radius:4px}
+.note-del:hover{color:var(--red);background:var(--red-bg)}
+.note-empty{text-align:center;padding:20px 10px;color:var(--text3);font-size:12px}
+/* Alert card schedule button */
+
+/* ADVANCED FILTERS */
+.kh-filters-wrap{overflow-y:auto;flex-shrink:0;border-bottom:1px solid var(--border)}
+.kh-filters-wrap::-webkit-scrollbar{width:3px}
+.kh-filters-wrap::-webkit-scrollbar-thumb{background:#E8D0CE;border-radius:2px}
+.f-sort-row{display:flex;align-items:center;gap:5px;padding:8px 14px 6px}
+.f-sort-lbl{font-size:10px;color:var(--text3);margin-right:2px;white-space:nowrap}
+.f-sort-btn{font-size:11px;padding:3px 10px;border-radius:16px;border:1px solid var(--border);cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);background:transparent;transition:all .15s;white-space:nowrap}
+.f-sort-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.f-sec{padding:8px 14px 4px}
+.f-sec-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.f-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px}
+.f-chip{display:flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:16px;border:1px solid var(--border);cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);background:transparent;transition:all .15s;user-select:none}
+.f-chip:hover{background:var(--surface2)}
+.f-chip.on{border-color:transparent;color:#fff}
+.f-chip.on.fc-red{background:var(--red)}
+.f-chip.on.fc-amb{background:var(--amber)}
+.f-chip.on.fc-grn{background:var(--green)}
+.f-chip.on.fc-blu{background:var(--blue)}
+.f-chip.on.fc-acc{background:var(--accent)}
+.f-chip.on.fc-gray{background:#3D5A7A}
+.f-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.f-toggle-btn{font-size:10px;padding:3px 9px;border-radius:14px;border:1px solid var(--border);cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);background:transparent;transition:all .15s;margin-left:auto;white-space:nowrap;line-height:1.4}
+.f-toggle-btn.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.f-panel{overflow:hidden;max-height:0;opacity:0;transition:max-height .22s ease,opacity .18s;pointer-events:none}
+.f-panel.open{max-height:220px;opacity:1;pointer-events:auto}
+.f-panel-inner{padding:6px 14px 10px;display:flex;flex-direction:column;gap:4px}
+.f-panel-lbl{font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.f-reset{font-size:10px;color:var(--text3);cursor:pointer;padding:2px 0 8px 14px;display:block}
+.f-reset:hover{color:var(--red)}
+.f-active-bar{padding:5px 14px;background:var(--accent-bg);font-size:10px;color:var(--accent);display:none;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.f-active-bar.visible{display:flex}
+/* ALERT LEVEL FILTER */
+.alert-filter-bar{display:flex;gap:5px;padding:2px 0 8px;flex-wrap:wrap}
+.af-btn{font-size:11px;padding:3px 10px;border-radius:16px;border:1px solid var(--border);cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);background:transparent;transition:all .15s;white-space:nowrap}
+.af-btn.on-red{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.af-btn.on-amb{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.af-btn.on-acc{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.af-btn.on-blu{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+.af-btn.on-all{background:var(--text);color:#fff;border-color:var(--text)}
+
+/* COPILOT DRAWER */
+#cp-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:900;display:none}
+#cp-ov.open{display:block}
+#cp-panel{position:fixed;top:0;right:0;bottom:0;width:460px;background:#fff;z-index:901;display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s ease}
+#cp-panel.open{transform:translateX(0)}
+.cp-hdr{padding:14px 18px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cp-logo{width:28px;height:28px;border-radius:8px;background:#C41C16;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex-shrink:0}
+.cp-title{font-size:14px;font-weight:600;color:var(--text)}
+.cp-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.cp-close{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text3);display:flex;align-items:center;justify-content:center}
+.cp-kh{padding:10px 18px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;display:none}
+.cp-kh-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.cp-kh-name{font-size:12px;font-weight:600;color:var(--text)}
+.cp-kh-meta{font-size:10px;color:var(--text3);margin-top:2px}
+.cp-kh-r{margin-left:auto;text-align:right}
+.cp-kh-aum{font-size:13px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace}
+.cp-kh-tier{font-size:10px;color:var(--text3);margin-top:1px}
+.cp-body{flex:1;overflow-y:auto;padding:10px 16px 8px}
+.cp-body::-webkit-scrollbar{width:4px}
+.cp-body::-webkit-scrollbar-thumb{background:#E8D0CE;border-radius:2px}
+.cp-sec{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin:10px 0 6px}
+.cp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.cp-card.u{border-left:3px solid var(--red)}
+.cp-card.w{border-left:3px solid var(--amber)}
+.cp-card.o{border-left:3px solid var(--accent)}
+.cp-card-top{display:flex;align-items:flex-start;gap:8px;padding:10px 12px}
+.cp-card-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.cp-card-bd{flex:1;min-width:0}
+.cp-card-title{font-size:12px;font-weight:500;color:var(--text);line-height:1.35}
+.cp-card-why{font-size:11px;color:var(--text2);margin-top:5px;line-height:1.5}
+.cp-card-act{font-size:11px;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:7px 10px;margin:0 12px 8px;line-height:1.5}
+.cp-act-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#C41C16;margin-bottom:3px;font-weight:600}
+.cp-btns{display:flex;gap:6px;padding:0 12px 10px}
+.cp-btn-do{padding:5px 12px;border-radius:6px;border:none;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;cursor:pointer;background:var(--accent);color:#fff}
+.cp-btn-do:hover{opacity:.85}.cp-btn-do:disabled,.cp-btn-sk:disabled{opacity:.4;cursor:default}
+.cp-btn-sk{padding:5px 12px;border-radius:6px;border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;background:transparent;color:var(--text2)}
+.cp-btn-sk:hover{background:var(--surface2)}
+.cp-chat{border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;padding:10px 14px;display:flex;gap:6px}
+.cp-chat-inp{flex:1;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;outline:none}
+.cp-chat-inp:focus{border-color:var(--accent)}
+.cp-send{width:34px;height:34px;border-radius:8px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cp-bubble{background:var(--surface2);color:var(--text);border-radius:10px 10px 10px 2px;padding:8px 11px;font-size:11px;line-height:1.5;margin-bottom:7px}
+.cp-bubble.me{background:var(--accent-bg);color:var(--accent);border-radius:10px 10px 2px 10px;margin-left:24px}
+
+/* HISTORY */
+#hist-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:900;display:none}
+#hist-ov.open{display:block}
+#hist-panel{position:fixed;top:0;right:0;bottom:0;width:480px;background:#fff;z-index:901;display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s ease}
+#hist-panel.open{transform:translateX(0)}
+.hist-hdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hist-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.hist-close{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text2);display:flex;align-items:center;justify-content:center}
+.hist-tabs{display:flex;gap:5px;padding:10px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+.hist-body{flex:1;overflow-y:auto;padding:8px 20px 20px}
+.hist-body::-webkit-scrollbar{width:4px}
+.hist-body::-webkit-scrollbar-thumb{background:#E8D0CE;border-radius:2px}
+.hist-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #EDE5E4}
+.hist-row:last-child{border-bottom:none}
+.hist-badge{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:1px}
+.hist-info{flex:1;min-width:0}
+.hist-kh{font-size:11px;font-weight:600;color:var(--text)}
+.hist-acct{font-size:10px;color:var(--text3);margin-left:5px;font-family:'DM Mono',monospace}
+.hist-trig{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.4}
+.hist-time{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;white-space:nowrap;flex-shrink:0}
+.hist-empty{text-align:center;padding:48px 20px;color:var(--text3);font-size:12px;line-height:1.7}
+.hist-cnt{font-size:11px;color:var(--text3);padding:8px 0 4px;font-weight:500}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:#0B2240;color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:300px}
+
+/* iWiT AI CHAT */
+.cp-typing{display:flex;align-items:center;gap:4px;padding:5px 2px}
+.cp-typing span{width:5px;height:5px;border-radius:50%;background:var(--text3);animation:bounce .8s infinite}
+.cp-typing span:nth-child(2){animation-delay:.15s}
+.cp-typing span:nth-child(3){animation-delay:.3s}
+.cp-qr-wrap{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0 8px}
+.cp-qr{font-size:11px;padding:5px 11px;border-radius:20px;border:1px solid var(--border);cursor:pointer;background:transparent;color:var(--text3);font-family:'DM Sans',sans-serif;transition:all .15s;text-align:left;white-space:normal;line-height:1.4}
+.cp-qr:hover{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+
+/* DASHBOARD VIEW */
+.dash-hdr{display:flex;align-items:baseline;justify-content:space-between;flex-shrink:0}
+.dash-title{font-size:17px;font-weight:600;color:var(--text)}
+.dash-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.dash-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex-shrink:0}
+.dash-kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.dash-kpi-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.dash-kpi-val{font-size:23px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text)}
+.dash-kpi-sub{font-size:11px;margin-top:5px;color:var(--text2)}
+.dash-row{display:flex;gap:16px;align-items:flex-start}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.dash-card-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:14px}
+.dash-prod-row{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.dash-prod-row:last-child{margin-bottom:0}
+.dash-prod-lbl{font-size:11px;width:74px;flex-shrink:0;color:var(--text2)}
+.dash-prod-bar-wrap{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.dash-prod-bar{height:100%;border-radius:4px;transition:width .4s ease}
+.dash-prod-val{font-size:11px;font-family:'DM Mono',monospace;color:var(--text);width:60px;text-align:right;flex-shrink:0}
+.dash-margin-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #EDE5E4}
+.dash-margin-row:last-child{border-bottom:none;padding-bottom:0}
+.dash-margin-name{font-size:11px;flex:1;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-margin-debt{font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);flex-shrink:0}
+.dash-margin-rtt{font-size:9px;padding:2px 7px;border-radius:8px;font-weight:600;flex-shrink:0;white-space:nowrap}
+.dash-range-quick{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap}
+.dash-rq-btn,.appt-rq-btn{font-size:11px;padding:4px 11px;border-radius:16px;border:1px solid var(--border);cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);background:transparent;transition:all .15s;white-space:nowrap}
+.dash-rq-btn:hover,.appt-rq-btn:hover{background:var(--surface2)}
+.dash-rq-btn.on,.appt-rq-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="lc">
+    <div class="lc-logo">Wi</div>
+    <div class="lc-title">Wi Pro</div>
+    <div class="lc-sub">Nền tảng quản lý &amp; chăm sóc khách hàng thông minh</div>
+    <div id="lc-err" class="lc-err">&#x26A0; Tên đăng nhập hoặc mật khẩu không đúng.</div>
+    <label class="lc-lbl" for="u">Tài khoản Wi Pro</label>
+    <input class="lc-inp" id="u" type="text" placeholder="Nhập tài khoản..." autocomplete="username">
+    <label class="lc-lbl" for="p">Mật khẩu</label>
+    <input class="lc-inp" id="p" type="password" placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;" autocomplete="current-password">
+    <button class="lc-btn" id="login-btn">Đăng nhập &#x2192;</button>
+    <div class="lc-hint">Demo: <code>thaoht4</code> / <code>123456</code></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <div class="sidebar">
+    <div class="nav-logo" title="Wi Pro">Wi</div>
+    <div class="nav-icon active" title="Tổng quan" data-view="dashboard">&#x1F4CA;</div>
+    <div class="nav-icon" title="Khách hàng" data-view="khach-hang">&#x1F465;</div>
+    <div class="nav-icon" title="Đặt hẹn" data-view="dat-hen">&#x1F4D4;</div>
+    <div class="nav-icon" title="Thư viện hướng dẫn iWP" data-view="thu-vien">&#x1F4DA;</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-av" id="broker-av" title="Đăng xuất">AT</div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard-view" style="display:flex;flex:1;overflow-y:auto;flex-direction:column;padding:22px 26px;gap:16px;background:var(--bg)">
+    <div class="dash-hdr">
+      <div>
+        <div class="dash-title">Tổng quan danh mục khách hàng</div>
+        <div class="dash-sub" id="dash-updated-wrap">Wi Pro &middot; Số liệu tính đến <span id="dash-updated"></span></div>
+      </div>
+      <div class="df" id="dash-df-wrap">
+        <span class="df-lbl">&#x1F4C5; Từ</span>
+        <input class="df-inp" type="date" id="dash-date-from">
+        <span class="df-sep">&#x2192;</span>
+        <input class="df-inp" type="date" id="dash-date-to">
+        <button class="df-clr" id="dash-df-clr" title="Xóa lọc, xem toàn bộ 2 năm">&#x2715;</button>
+      </div>
+    </div>
+    <div class="dash-range-quick" id="dash-range-quick">
+      <button class="dash-rq-btn" data-range="1m">1 tháng</button>
+      <button class="dash-rq-btn" data-range="3m">3 tháng</button>
+      <button class="dash-rq-btn" data-range="6m">6 tháng</button>
+      <button class="dash-rq-btn" data-range="1y">1 năm</button>
+      <button class="dash-rq-btn on" data-range="2y">2 năm (tất cả)</button>
+    </div>
+    <div class="dash-kpi-grid" id="dash-kpi-grid"></div>
+    <div class="dash-row">
+      <div class="dash-card" style="flex:1.4">
+        <div class="dash-card-title">&#x1F4CA; Doanh số theo sản phẩm</div>
+        <div id="dash-prod-chart"></div>
+      </div>
+      <div class="dash-card" style="flex:1">
+        <div class="dash-card-title">&#x26A0; Dư nợ Margin theo KH</div>
+        <div id="dash-margin-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPOINTMENT (ĐẶT HẸN) VIEW -->
+  <div id="appointment-view" style="display:none;flex:1;overflow-y:auto;flex-direction:column;padding:22px 26px;gap:16px;background:var(--bg)">
+    <div class="dash-hdr">
+      <div>
+        <div class="dash-title">&#x1F4D4; Đặt hẹn chăm sóc khách hàng</div>
+        <div class="dash-sub" id="appt-count-sub">0 lịch hẹn đã ghi nhận</div>
+      </div>
+      <button class="sl-add-btn" id="appt-add-btn" style="width:auto;padding:9px 18px">+ Đặt hẹn mới</button>
+    </div>
+    <div class="dash-hdr" style="flex-wrap:wrap;gap:10px">
+      <div class="dash-range-quick" id="appt-range-quick">
+        <button class="appt-rq-btn on" data-arange="all">Tất cả</button>
+        <button class="appt-rq-btn" data-arange="today">Hôm nay</button>
+        <button class="appt-rq-btn" data-arange="7d">7 ngày qua</button>
+        <button class="appt-rq-btn" data-arange="30d">30 ngày qua</button>
+        <button class="appt-rq-btn" data-arange="month">Tháng này</button>
+      </div>
+      <div class="df" id="appt-df-wrap">
+        <span class="df-lbl">&#x1F4C5; Từ</span>
+        <input class="df-inp" type="date" id="appt-date-from">
+        <span class="df-sep">&#x2192;</span>
+        <input class="df-inp" type="date" id="appt-date-to">
+        <button class="df-clr" id="appt-df-clr" title="Xóa lọc">&#x2715;</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <select class="sm-inp" id="appt-result-filter" style="width:auto;padding:7px 10px">
+        <option value="all">Tất cả kết quả</option>
+        <option value="pending">Chưa diễn ra</option>
+        <option value="done-close">Thành công — Chốt SP</option>
+        <option value="done-nodeal">Thành công — chưa chốt</option>
+        <option value="reject">KH từ chối</option>
+        <option value="reschedule">Dời lịch lại</option>
+      </select>
+      <input class="sm-inp" id="appt-search" type="text" placeholder="&#x1F50D; Tìm theo tên KH hoặc chủ đề..." style="flex:1;max-width:280px;padding:7px 10px">
+    </div>
+    <div class="dash-card" style="padding:6px 18px 12px">
+      <div id="appt-list"></div>
+    </div>
+  </div>
+
+  <div class="kh-panel" id="kh-panel-el" style="display:none">
+    <div class="kh-hdr">
+      <div class="kh-hdr-top">
+        <span class="kh-title">Danh sách KH của tôi</span>
+        <span id="kh-count" style="font-size:11px;color:var(--text3)">10 KH</span>
+      </div>
+      <div class="sw">
+        <span class="si">&#x2315;</span>
+        <input class="kh-search" id="kh-search" type="text" placeholder="Tìm tên, mã CP, sản phẩm...">
+      </div>
+    </div>
+    <div class="kh-filters-wrap">
+      <!-- SORT + TOGGLE -->
+      <div class="f-sort-row">
+        <span class="f-sort-lbl">Sắp xếp:</span>
+        <button class="f-sort-btn on" data-sort="aum">AUM &#x2193;</button>
+        <button class="f-sort-btn" data-sort="name">Tên</button>
+        <button class="f-sort-btn" data-sort="urgent">Khẩn</button>
+        <button class="f-toggle-btn" id="f-toggle-btn">Lọc &#x25BE;</button>
+      </div>
+      <!-- ACTIVE FILTER BAR -->
+      <div class="f-active-bar" id="f-active-bar">
+        <span id="f-active-txt">Đang lọc</span>
+        <span class="f-reset" id="f-reset-btn" style="padding:0;cursor:pointer;color:var(--red)">&#x2715; Xóa</span>
+      </div>
+      <!-- COLLAPSIBLE FILTER PANEL -->
+      <div class="f-panel" id="f-panel">
+        <div class="f-panel-inner">
+          <div class="f-panel-lbl">Ưu tiên</div>
+          <div class="f-chips" id="f-prio-chips">
+            <span class="f-chip fc-red" data-prio="urgent"><span class="f-dot" style="background:var(--red)"></span>Khẩn</span>
+            <span class="f-chip fc-amb" data-prio="warning"><span class="f-dot" style="background:var(--amber)"></span>Cao</span>
+            <span class="f-chip fc-acc" data-prio="opp"><span class="f-dot" style="background:var(--accent)"></span>Vừa</span>
+            <span class="f-chip fc-gray" data-prio="info"><span class="f-dot" style="background:#A8A7A2"></span>Thấp</span>
+            <span class="f-chip fc-blu" data-prio="theo-doi"><span class="f-dot" style="background:var(--blue)"></span>Theo dõi</span>
+          </div>
+          <div class="f-panel-lbl" style="margin-top:5px">Sản phẩm</div>
+          <div class="f-chips" id="f-prod-chips">
+            <span class="f-chip fc-acc" data-prod="CP">CP</span>
+            <span class="f-chip fc-acc" data-prod="Margin">Margin</span>
+            <span class="f-chip fc-acc" data-prod="iBond">iBond</span>
+            <span class="f-chip fc-acc" data-prod="Fundmart">Fundmart</span>
+            <span class="f-chip fc-acc" data-prod="iOptima">iOptima</span>
+            <span class="f-chip fc-acc" data-prod="iPower">iPower</span>
+            <span class="f-chip fc-acc" data-prod="iTracker">iTracker</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="kh-list" id="kh-list"></div>
+  </div>
+
+  <div class="main" id="main-el" style="display:none">
+    <div class="demo-note" id="demo-note">Wi Pro &#x2014; Chọn khách hàng để bắt đầu tư vấn</div>
+    <div class="topbar">
+      <div class="tb-kh">
+        <div class="tb-av" id="tb-av" style="background:#FFDAD5;color:#C41C16">&#x2014;</div>
+        <div>
+          <div class="tb-name" id="tb-name" style="color:var(--text3)">Chọn khách hàng</div>
+          <div class="tb-sub" id="tb-sub">&#x2014;</div>
+        </div>
+      </div>
+      <div class="tb-actions">
+        <div class="df" id="df-wrap">
+          <span class="df-lbl">&#x1F4C5; Từ</span>
+          <input class="df-inp" type="date" id="date-from">
+          <span class="df-sep">&#x2192;</span>
+          <input class="df-inp" type="date" id="date-to">
+          <button class="df-clr" id="df-clr" title="Xóa lọc">&#x2715;</button>
+        </div>
+        <button class="tb-btn" id="btn-note">&#x1F4DD; Ghi chú</button>
+        <button class="tb-btn" id="btn-hist">&#x1F4CB; Lịch sử</button>
+        <button class="tb-btn primary" id="btn-copilot">&#x26A1; Wi Pro Copilot &#x2197;</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="left-col" id="lc"><div class="empty-state"><div class="empty-icon">&#x1F464;</div>Chọn khách hàng</div></div>
+      <div class="center-col" id="cc"><div class="empty-state"><div class="empty-icon">&#x1F514;</div>Alerts sẽ hiển thị ở đây</div></div>
+      <div class="right-col" id="rc">
+        <div class="cplt-box" style="opacity:.4">
+          <div class="cplt-hdr"><div class="cplt-dot"></div><span class="cplt-title">Wi Pro Copilot</span></div>
+          <div class="cplt-prompt">Chọn khách hàng để Wi Pro Copilot gợi ý hành động...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- LIBRARY VIEW (Thư viện hướng dẫn iWP) -->
+  <div id="library-view" style="display:none;flex:1;overflow-y:auto;flex-direction:column;padding:22px 26px;gap:16px;background:var(--bg)">
+    <div class="dash-hdr">
+      <div>
+        <div class="dash-title">&#x1F4DA; Thư viện hướng dẫn iWP</div>
+        <div class="dash-sub">25 bài hướng dẫn · Nguồn: help.tcbs.com.vn</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input id="lib-search" class="sm-inp" type="text" placeholder="&#x1F50D; Tìm hướng dẫn..." style="flex:1;max-width:340px;padding:7px 10px">
+      <div id="lib-group-btns" style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="appt-rq-btn on" data-grp="all">Tất cả</button>
+        <button class="appt-rq-btn" data-grp="kh">Khách hàng</button>
+        <button class="appt-rq-btn" data-grp="iwp">iWealth Partner</button>
+        <button class="appt-rq-btn" data-grp="ipo">IPO</button>
+      </div>
+    </div>
+    <div id="lib-list"></div>
+  </div>
+</div>
+
+<!-- APPOINTMENT MODAL (Đặt hẹn KH) -->
+<div id="sched-ov">
+  <div id="sched-modal">
+    <div class="sm-hdr">
+      <span class="sm-title" id="sched-modal-title">&#x1F4D4; Đặt hẹn mới</span>
+      <button class="sm-close" id="sched-close">&#x2715;</button>
+    </div>
+    <div class="sm-body">
+      <div class="sm-row">
+        <label class="sm-lbl">Khách hàng</label>
+        <select class="sm-inp" id="sched-kh-select"></select>
+      </div>
+      <div class="sm-row-2">
+        <div>
+          <label class="sm-lbl">Ngày</label>
+          <input class="sm-inp" id="sched-date" type="date">
+        </div>
+        <div>
+          <label class="sm-lbl">Giờ</label>
+          <input class="sm-inp" id="sched-time" type="time" value="09:00">
+        </div>
+      </div>
+      <div class="sm-row">
+        <label class="sm-lbl">Hình thức</label>
+        <div class="sm-type-wrap" id="sched-types">
+          <span class="sm-type on" data-t="call">&#x1F4DE; Gọi điện</span>
+          <span class="sm-type" data-t="meet">&#x1F91D; Gặp trực tiếp</span>
+          <span class="sm-type" data-t="online">&#x1F4BB; Online</span>
+          <span class="sm-type" data-t="zalo">&#x1F4AC; Nhắn tin</span>
+        </div>
+      </div>
+      <div class="sm-row">
+        <label class="sm-lbl">Chủ đề gặp KH</label>
+        <input class="sm-inp" id="sched-topic" type="text" placeholder="VD: Tư vấn tái đầu tư iBond đáo hạn 800tr">
+      </div>
+      <div class="sm-row">
+        <label class="sm-lbl">Sản phẩm tư vấn</label>
+        <div class="sm-type-wrap" id="sched-prods">
+          <span class="sm-type" data-p="CP">CP</span>
+          <span class="sm-type" data-p="Margin">Margin</span>
+          <span class="sm-type" data-p="iBond">iBond</span>
+          <span class="sm-type" data-p="Fundmart">Fundmart</span>
+          <span class="sm-type" data-p="iOptima">iOptima</span>
+          <span class="sm-type" data-p="iPower">iPower</span>
+          <span class="sm-type" data-p="iTracker">iTracker</span>
+        </div>
+      </div>
+      <div class="sm-row">
+        <label class="sm-lbl">Kết quả</label>
+        <select class="sm-inp" id="sched-result">
+          <option value="pending">Chưa diễn ra</option>
+          <option value="done-close">Thành công — Chốt sản phẩm</option>
+          <option value="done-nodeal">Thành công — Chưa chốt</option>
+          <option value="reject">Khách hàng từ chối</option>
+          <option value="reschedule">Dời lịch lại</option>
+        </select>
+      </div>
+      <div class="sm-row">
+        <label class="sm-lbl">Ghi chú kết quả</label>
+        <textarea class="sm-inp" id="sched-note" rows="3" placeholder="Ghi chú thêm về buổi gặp, phản hồi của KH..."></textarea>
+      </div>
+    </div>
+    <div class="sm-footer">
+      <button class="sm-btn-cancel" id="sched-cancel">Hủy</button>
+      <button class="sm-btn-save" id="sched-save">&#x2713; Lưu lịch hẹn</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTE MODAL (Ghi chú KH) -->
+<div id="note-ov">
+  <div id="note-modal">
+    <div class="sm-hdr">
+      <span class="sm-title" id="note-modal-title">&#x1F4DD; Ghi chú KH</span>
+      <button class="sm-close" id="note-close">&#x2715;</button>
+    </div>
+    <div class="sm-body">
+      <div class="note-list" id="note-list"></div>
+      <div class="sm-row" style="margin-bottom:0">
+        <label class="sm-lbl">Thêm ghi chú mới</label>
+        <textarea class="sm-inp" id="note-input" rows="3" placeholder="Ghi chú về KH, cuộc gọi, tình huống cần lưu ý..."></textarea>
+      </div>
+    </div>
+    <div class="sm-footer">
+      <button class="sm-btn-cancel" id="note-cancel">Đóng</button>
+      <button class="sm-btn-save" id="note-save">&#x2713; Lưu ghi chú</button>
+    </div>
+  </div>
+</div>
+
+<!-- COPILOT DRAWER -->
+<div id="cp-ov"></div>
+<div id="cp-panel">
+  <div class="cp-hdr">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="cp-logo">Wi</div>
+      <div><div class="cp-title">Wi Pro Copilot</div><div class="cp-sub" id="cp-sub">Chọn khách hàng</div></div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="cp-close" id="cp-api-key" title="Cài đặt API Key" style="font-size:13px;opacity:.6">&#x2699;</button>
+      <button class="cp-close" id="cp-close">&#x2715;</button>
+    </div>
+  </div>
+  <div class="cp-kh" id="cp-kh"></div>
+  <div class="cp-tabs" id="cp-tabs">
+    <button class="cp-tab on" data-tab="analysis">&#x1F9E0; Phân tích</button>
+    <button class="cp-tab" data-tab="briefing">&#x1F4CB; Briefing</button>
+    <button class="cp-tab" data-tab="chat">&#x1F4AC; Hỏi Copilot</button>
+  </div>
+  <div class="cp-body" id="cp-body"><div class="hist-empty">Chọn khách hàng để Copilot phân tích.</div></div>
+  <div class="cp-chat">
+    <input class="cp-chat-inp" id="cp-inp" type="text" placeholder="Hỏi Copilot về KH này...">
+    <button class="cp-send" id="cp-send">&#x2191;</button>
+  </div>
+</div>
+
+<!-- HISTORY DRAWER -->
+<div id="hist-ov"></div>
+<div id="hist-panel">
+  <div class="hist-hdr">
+    <span class="hist-title">&#x1F4CB; Wi Pro &#xB7; Lịch sử xử lý Trigger</span>
+    <button class="hist-close" id="hist-close">&#x2715;</button>
+  </div>
+  <div class="hist-tabs" id="hist-tabs">
+    <button class="kf active" data-hf="all">Tất cả</button>
+    <button class="kf" data-hf="done">&#x2705; Đã xử lý</button>
+    <button class="kf" data-hf="skip">&#x23ED; Bỏ qua</button>
+  </div>
+  <div class="hist-body" id="hist-body"><div class="hist-empty">Chưa có lịch sử nào.<br>Mở một alert &#x2192; nhấn <b>Đã xử lý</b> hoặc <b>Bỏ qua</b>.</div></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── AUTH ────────────────────────────────────────────────────────────────────
+var ACCOUNTS = {
+  'thaoht4':  {passes:['Tcbs@2026','tcbs2026','123456'], name:'Thảo HT',  initials:'TH'},
+  'broker02': {passes:['Tcbs@2026','tcbs2026','123456'], name:'Chị Hoa',  initials:'CH'},
+  'admin':    {passes:['Admin@123','admin123','123456'],  name:'Admin',    initials:'AD'},
+  'IWP2026':  {passes:['IWP2026','iwp2026','123456'],      name:'iWP 2026', initials:'iW'}
+};
+
+function doLogin() {
+  var u = document.getElementById('u').value.trim().toLowerCase();
+  var p = document.getElementById('p').value.trim();
+  var err = document.getElementById('lc-err');
+  var acc = ACCOUNTS[u];
+  if (!acc || !acc.passes.includes(p)) { err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('broker-av').textContent = acc.initials;
+  var today = new Date().toISOString().slice(0,10);
+  var d30 = new Date(); d30.setDate(d30.getDate()-30);
+  var from30 = d30.toISOString().slice(0,10);
+  document.getElementById('date-from').value = from30;
+  document.getElementById('date-to').value   = today;
+  dateFrom = from30; dateTo = today;
+  renderList(getFiltered());
+  selectKH(0);
+  switchNav('dashboard');
+}
+
+function doLogout() {
+  if (!confirm('Đăng xuất khỏi Wi Pro?')) return;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('u').value = '';
+  document.getElementById('p').value = '';
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+var _tt;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(_tt); _tt = setTimeout(function(){ t.style.opacity='0'; }, 2800);
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+var activeIdx = 0, searchQ = '', sortMode = 'aum';
+var dateFrom = '', dateTo = '';
+var histFilter = 'all';
+var ALERT_HISTORY = [];
+var filterPrios = {};   // {urgent:true, warning:true, ...}
+var filterProds = {};   // {CP:true, Margin:true, ...}
+var filterTicker = ''; // kept for reset compat, unused
+var alertLevelFilter = 'all'; // filter inside KH detail
+
+var TIER_COLORS = {
+  'Silver Partner': {bg:'#E8F2FF',tx:'#3D5A7A'},
+  'Gold VIP':       {bg:'#FAEEDA',tx:'#854F0B'},
+  'Gold Partner':   {bg:'#FAEEDA',tx:'#854F0B'},
+  'Platinum VIP':   {bg:'#FFDAD5',tx:'#C41C16'},
+  'Diamond VIP':    {bg:'#E6F1FB',tx:'#0C447C'},
+  'HNW Elite':      {bg:'#EAF3DE',tx:'#27500A'},
+  'HNW Ultra':      {bg:'#EAF3DE',tx:'#27500A'},
+  'VIP Millionaire':{bg:'#FCF3F3',tx:'#791F1F'}
+};
+
+// ─── DATE FILTER ─────────────────────────────────────────────────────────────
+var TYPE_DAYS = {urgent:0, warning:1, opp:3, info:7};
+function alertDate(type) {
+  var d = new Date();
+  d.setDate(d.getDate() - (TYPE_DAYS[type] || 0));
+  return d.toISOString().slice(0,10);
+}
+function alertInRange(type) {
+  if (!dateFrom && !dateTo) return true;
+  var d = alertDate(type);
+  if (dateFrom && d < dateFrom) return false;
+  if (dateTo   && d > dateTo)   return false;
+  return true;
+}
+function applyDateFilter() {
+  dateFrom = document.getElementById('date-from').value;
+  dateTo   = document.getElementById('date-to').value;
+  document.getElementById('df-wrap').classList.toggle('on', !!(dateFrom || dateTo));
+  if (activeIdx >= 0) renderCenter(KH[activeIdx]);
+}
+function clearDateFilter() {
+  dateFrom = dateTo = '';
+  document.getElementById('date-from').value = '';
+  document.getElementById('date-to').value = '';
+  document.getElementById('df-wrap').classList.remove('on');
+  if (activeIdx >= 0) renderCenter(KH[activeIdx]);
+}
+
+// ─── KH LIST ─────────────────────────────────────────────────────────────────
+function parseAUM(s){ var n=parseFloat(s.replace(/[^0-9.]/g,'')); return s.includes('tỷ')?n*1000:n; }
+
+// ─── NAV VIEW SWITCH (Dashboard <-> Khách hàng) ──────────────────────────────
+function switchNav(view) {
+  document.querySelectorAll('.nav-icon[data-view]').forEach(function(n){
+    n.classList.toggle('active', n.getAttribute('data-view') === view);
+  });
+  var dash = document.getElementById('dashboard-view');
+  var khPanel = document.getElementById('kh-panel-el');
+  var mainEl = document.getElementById('main-el');
+  var apptView = document.getElementById('appointment-view');
+  var libView = document.getElementById('library-view');
+  dash.style.display = 'none';
+  khPanel.style.display = 'none';
+  mainEl.style.display = 'none';
+  apptView.style.display = 'none';
+  if (libView) libView.style.display = 'none';
+  if (view === 'dashboard') {
+    dash.style.display = 'flex';
+    initDashDateFilter();
+    renderDashboard();
+  } else if (view === 'dat-hen') {
+    apptView.style.display = 'flex';
+    renderAppointmentList();
+  } else if (view === 'thu-vien') {
+    if (libView) { libView.style.display = 'flex'; renderLibrary(); }
+  } else {
+    khPanel.style.display = 'flex';
+    mainEl.style.display = 'flex';
+  }
+}
+
+// ─── DASHBOARD DATE FILTER (tra cứu trong 2 năm gần nhất) ────────────────────
+var dashDateFrom = null, dashDateTo = null, DASH_MIN_DATE = null;
+
+function fmtVNDate(dateStr) {
+  if (!dateStr) return '';
+  var p = dateStr.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+
+function initDashDateFilter() {
+  if (dashDateTo) return; // already initialized this session
+  var today = new Date();
+  var todayStr = today.toISOString().slice(0, 10);
+  var minD = new Date(today); minD.setFullYear(minD.getFullYear() - 2);
+  var minStr = minD.toISOString().slice(0, 10);
+  DASH_MIN_DATE = minStr;
+  dashDateFrom = minStr;
+  dashDateTo = todayStr;
+  var fromInp = document.getElementById('dash-date-from');
+  var toInp = document.getElementById('dash-date-to');
+  if (fromInp) { fromInp.min = minStr; fromInp.max = todayStr; fromInp.value = minStr; }
+  if (toInp)   { toInp.min = minStr; toInp.max = todayStr; toInp.value = todayStr; }
+}
+
+function applyDashDateFilter() {
+  var fromInp = document.getElementById('dash-date-from');
+  var toInp = document.getElementById('dash-date-to');
+  var f = fromInp.value, t = toInp.value;
+  if (!f || !t) return;
+  if (f < DASH_MIN_DATE) { f = DASH_MIN_DATE; fromInp.value = f; }
+  if (f > t) { f = t; fromInp.value = f; }
+  dashDateFrom = f; dashDateTo = t;
+  document.querySelectorAll('.dash-rq-btn').forEach(function(b){ b.classList.remove('on'); });
+  renderDashboard();
+}
+
+function setDashRange(key) {
+  var today = new Date();
+  var todayStr = today.toISOString().slice(0, 10);
+  var from = new Date(today);
+  if (key === '1m') from.setMonth(from.getMonth() - 1);
+  else if (key === '3m') from.setMonth(from.getMonth() - 3);
+  else if (key === '6m') from.setMonth(from.getMonth() - 6);
+  else if (key === '1y') from.setFullYear(from.getFullYear() - 1);
+  else from.setFullYear(from.getFullYear() - 2);
+  var fromStr = from.toISOString().slice(0, 10);
+  if (fromStr < DASH_MIN_DATE) fromStr = DASH_MIN_DATE;
+  dashDateFrom = fromStr; dashDateTo = todayStr;
+  document.getElementById('dash-date-from').value = fromStr;
+  document.getElementById('dash-date-to').value = todayStr;
+  document.querySelectorAll('.dash-rq-btn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-range') === key); });
+  renderDashboard();
+}
+
+function clearDashDateFilter() {
+  setDashRange('2y');
+}
+
+// ─── DASHBOARD STATS & RENDER ─────────────────────────────────────────────────
+var PRODUCT_REV_COLORS = { Stock:'#C41C16', Bond:'#185FA5', Fundmart:'#3B6D11', iTracker:'#BA7517', iPower:'#7A6CC8', iOptima:'#E24B4A' };
+
+function fmtTrieuToTy(trieu) {
+  return (trieu / 1000).toFixed(1) + ' tỷ';
+}
+
+function computeDashboardStats(dateFrom, dateTo) {
+  // "asOf": book of business as của thời điểm dateTo (KH đã giới thiệu trước/trong khoảng)
+  var asOf = KH.filter(function(k){ return !k.joinDate || k.joinDate <= dateTo; });
+  var totalKH = asOf.length;
+  var newInRange = KH.filter(function(k){ return k.joinDate && k.joinDate >= dateFrom && k.joinDate <= dateTo; }).length;
+  var totalAUM = asOf.reduce(function(sum, k){ return sum + parseAUM(k.aum); }, 0);
+  var marginUsers = asOf.filter(function(k){ return k.margin; });
+  var totalMarginDebt = asOf.reduce(function(sum, k){ return sum + (k.marginDebt || 0); }, 0);
+  var avgMarginDebt = marginUsers.length ? totalMarginDebt / marginUsers.length : 0;
+  var prodRev = { Stock:0, Bond:0, Fundmart:0, iTracker:0, iPower:0, iOptima:0 };
+  asOf.forEach(function(k){
+    if (!k.turnover) return;
+    Object.keys(prodRev).forEach(function(p){ prodRev[p] += (k.turnover[p] || 0); });
+  });
+  return { totalKH:totalKH, newInRange:newInRange, totalAUM:totalAUM, marginUserCount:marginUsers.length, totalMarginDebt:totalMarginDebt, avgMarginDebt:avgMarginDebt, prodRev:prodRev, asOfCount:asOf.length };
+}
+
+function dashKpiCard(icon, label, val, sub) {
+  return '<div class="dash-kpi">'
+    + '<div class="dash-kpi-lbl">' + icon + ' ' + label + '</div>'
+    + '<div class="dash-kpi-val">' + val + '</div>'
+    + '<div class="dash-kpi-sub">' + sub + '</div>'
+    + '</div>';
+}
+
+function renderDashboard() {
+  if (!dashDateTo) initDashDateFilter();
+  var s = computeDashboardStats(dashDateFrom, dashDateTo);
+  var updEl = document.getElementById('dash-updated');
+  if (updEl) updEl.textContent = fmtVNDate(dashDateTo);
+
+  var totalRev = Object.keys(s.prodRev).reduce(function(sum, p){ return sum + s.prodRev[p]; }, 0);
+  var grid = document.getElementById('dash-kpi-grid');
+  grid.innerHTML =
+    dashKpiCard('&#x1F465;', 'KH đang chăm sóc', s.totalKH, 'Tính đến ' + fmtVNDate(dashDateTo))
+    + dashKpiCard('&#x1F195;', 'KH mới trong giai đoạn', s.newInRange, fmtVNDate(dashDateFrom) + ' &#x2192; ' + fmtVNDate(dashDateTo))
+    + dashKpiCard('&#x1F4B0;', 'Tổng AUM', fmtTrieuToTy(s.totalAUM), 'Toàn bộ ' + s.totalKH + ' khách hàng')
+    + dashKpiCard('&#x1F4C8;', 'Doanh số toàn SP', fmtTrieuToTy(totalRev), '6 dòng sản phẩm: Stock, Bond, Fundmart, iTracker, iPower, iOptima')
+    + dashKpiCard('&#x26A0;', 'Dư nợ Margin', fmtTrieuToTy(s.totalMarginDebt), s.marginUserCount + '/' + s.totalKH + ' KH đang dùng Margin')
+    + dashKpiCard('&#x1F4CA;', 'Dư nợ TB/KH (Margin)', fmtTrieuToTy(s.avgMarginDebt), 'Trung bình trên ' + s.marginUserCount + ' KH có dùng Margin');
+
+  var maxRev = Math.max.apply(null, Object.keys(s.prodRev).map(function(p){ return s.prodRev[p]; }));
+  var chartEl = document.getElementById('dash-prod-chart');
+  chartEl.innerHTML = Object.keys(s.prodRev).map(function(p) {
+    var v = s.prodRev[p];
+    var pct = maxRev > 0 ? (v / maxRev * 100) : 0;
+    return '<div class="dash-prod-row">'
+      + '<div class="dash-prod-lbl">' + p + '</div>'
+      + '<div class="dash-prod-bar-wrap"><div class="dash-prod-bar" style="width:' + pct + '%;background:' + PRODUCT_REV_COLORS[p] + '"></div></div>'
+      + '<div class="dash-prod-val">' + fmtTrieuToTy(v) + '</div>'
+      + '</div>';
+  }).join('');
+
+  var marginListEl = document.getElementById('dash-margin-list');
+  var marginKH = KH.filter(function(k){ return k.margin && (!k.joinDate || k.joinDate <= dashDateTo); }).slice().sort(function(a, b){ return (b.marginDebt || 0) - (a.marginDebt || 0); });
+  marginListEl.innerHTML = marginKH.length ? marginKH.map(function(k) {
+    var rttColor = k.rtt === null ? '#A8A7A2' : k.rtt < 80 ? 'var(--red)' : k.rtt < 85 ? 'var(--amber)' : 'var(--green)';
+    var rttBg = k.rtt === null ? '#E8F2FF' : k.rtt < 80 ? 'var(--red-bg)' : k.rtt < 85 ? 'var(--amber-bg)' : 'var(--green-bg)';
+    return '<div class="dash-margin-row">'
+      + '<div class="dash-margin-name">' + k.name + '</div>'
+      + '<div class="dash-margin-debt">' + fmtTrieuToTy(k.marginDebt || 0) + '</div>'
+      + '<span class="dash-margin-rtt" style="background:' + rttBg + ';color:' + rttColor + '">' + (k.rtt !== null ? 'Rtt ' + k.rtt + '%' : '—') + '</span>'
+      + '</div>';
+  }).join('') : '<div style="font-size:11px;color:var(--text3);padding:10px 0">Không có KH dùng Margin</div>';
+}
+
+function getFiltered() {
+  var d = KH.slice();
+  // Text search
+  if (searchQ) {
+    var q = searchQ.toLowerCase();
+    d = d.filter(function(k){ return k.name.toLowerCase().includes(q) || k.id.toLowerCase().includes(q) || k.tier.toLowerCase().includes(q) || k.prods.some(function(p){ return p.toLowerCase().includes(q); }); });
+  }
+  // Priority filter (multi-select)
+  var pKeys = Object.keys(filterPrios).filter(function(k){ return filterPrios[k]; });
+  if (pKeys.length > 0) {
+    d = d.filter(function(k){ return pKeys.some(function(prio){ return k.alerts.some(function(a){ return a.type === prio; }); }); });
+  }
+  // Product filter (multi-select)
+  var prKeys = Object.keys(filterProds).filter(function(k){ return filterProds[k]; });
+  if (prKeys.length > 0) {
+    d = d.filter(function(k){ return prKeys.some(function(pr){ return k.prods.includes(pr); }); });
+  }
+  // Sort
+  if (sortMode === 'aum') d.sort(function(a,b){ return parseAUM(b.aum)-parseAUM(a.aum); });
+  else if (sortMode === 'name') d.sort(function(a,b){ return a.name.localeCompare(b.name,'vi'); });
+  else if (sortMode === 'urgent') d.sort(function(a,b){
+    var ua = a.alerts.filter(function(x){ return x.type==='urgent'; }).length;
+    var ub = b.alerts.filter(function(x){ return x.type==='urgent'; }).length;
+    return ub - ua;
+  });
+  // Update count
+  var cnt = document.getElementById('kh-count');
+  if (cnt) cnt.textContent = d.length + ' KH';
+  // Update active filter bar
+  updateActiveBar();
+  return d;
+}
+
+function updateActiveBar() {
+  var bar = document.getElementById('f-active-bar');
+  var txt = document.getElementById('f-active-txt');
+  if (!bar) return;
+  var parts = [];
+  var pKeys = Object.keys(filterPrios).filter(function(k){ return filterPrios[k]; });
+  var prKeys = Object.keys(filterProds).filter(function(k){ return filterProds[k]; });
+  if (pKeys.length) parts.push('Ưu tiên: ' + pKeys.length + ' mức');
+  if (prKeys.length) parts.push('SP: ' + prKeys.join(', '));
+  var toggleBtn = document.getElementById('f-toggle-btn');
+  if (parts.length > 0) {
+    bar.classList.add('visible');
+    if (txt) txt.textContent = parts.join(' · ');
+    if (toggleBtn) { toggleBtn.classList.add('active'); toggleBtn.innerHTML = 'Lọc (' + (pKeys.length + prKeys.length) + ') &#x25BE;'; }
+  } else {
+    bar.classList.remove('visible');
+    if (toggleBtn) { toggleBtn.classList.remove('active'); var panel = document.getElementById('f-panel'); toggleBtn.innerHTML = panel && panel.classList.contains('open') ? 'Lọc &#x25B4;' : 'Lọc &#x25BE;'; }
+  }
+}
+
+function renderList(data) {
+  var list = document.getElementById('kh-list');
+  list.innerHTML = '';
+  if (!data.length) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x1F50D;</div>Không tìm thấy</div>'; return; }
+  data.forEach(function(k) {
+    var gi = KH.indexOf(k);
+    var el = document.createElement('div');
+    el.className = 'kh-item' + (gi === activeIdx ? ' active' : '');
+    // Đếm alert theo mức độ ưu tiên
+    var nUrgent = k.alerts.filter(function(a){ return a.type==='urgent'; }).length;
+    var nWarn   = k.alerts.filter(function(a){ return a.type==='warning'; }).length;
+    var nOpp    = k.alerts.filter(function(a){ return a.type==='opp' || a.type==='theo-doi'; }).length;
+    var pillHtml = '';
+    if (nUrgent) pillHtml += '<span class="kh-pill p-red">&#x26A1;' + nUrgent + '</span>';
+    if (nWarn)   pillHtml += '<span class="kh-pill p-amb">&#x26A0;' + nWarn   + '</span>';
+    if (nOpp)    pillHtml += '<span class="kh-pill p-grn">&#x1F4A1;' + nOpp  + '</span>';
+    el.innerHTML =
+      '<div class="kh-av" style="background:'+k.av+';color:'+k.avt+'">'
+      + k.initials + (k.online ? '<div class="online-dot"></div>' : '') + '</div>'
+      + '<div class="kh-info">'
+      +   '<span class="kh-name">' + k.name + '</span>'
+      +   '<span class="kh-sep">·</span>'
+      +   '<span class="kh-aum">' + k.aum + '</span>'
+      + '</div>'
+      + '<div class="kh-prios">' + pillHtml + '</div>';
+    el.onclick = function(){ selectKH(gi); };
+    list.appendChild(el);
+  });
+}
+
+function selectKH(idx) {
+  activeIdx = idx;
+  cpChatHistory = [];
+  cpMessages = [];
+  var k = KH[idx];
+  document.getElementById('demo-note').textContent = 'Wi Pro · ' + k.id + ' · ' + k.name + ' · ' + k.tier;
+  var av = document.getElementById('tb-av');
+  av.textContent = k.initials; av.style.background = k.av; av.style.color = k.avt;
+  document.getElementById('tb-name').innerHTML = k.name + '&nbsp;<span style="font-size:11px;font-weight:400;color:#aaa">· ' + k.id + '</span>';
+  document.getElementById('tb-name').style.color = '';
+  var urgN = k.alerts.filter(function(a){ return a.type==='urgent'; }).length;
+  var alertLabel = (urgN > 0 ? urgN + ' khẩn · ' : '') + (k.alerts.length) + ' alerts';
+  document.getElementById('tb-sub').textContent = k.tier + ' · AUM ' + k.aum + (k.margin ? ' · Margin' : '') + ' · ' + alertLabel;
+  renderList(getFiltered());
+  renderLeft(k);
+  renderCenter(k);
+  renderRight(k);
+}
+
+// ─── RENDER LEFT ─────────────────────────────────────────────────────────────
+function renderLeft(k) {
+  var col = document.getElementById('lc');
+  var tc = TIER_COLORS[k.tier] || {bg:'#E8F2FF',tx:'#3D5A7A'};
+  var up = k.aumTrend >= 0;
+  var bars = k.bars.map(function(h,i){ return '<div class="bar'+(i>=4?' hi':'')+'" style="height:'+h+'%"></div>'; }).join('');
+  var prods = k.allProds.map(function(p){ return '<span class="prod-tag'+(k.prods.includes(p)?' on':'')+'">'+p+'</span>'; }).join('');
+  var rttBlock = k.rtt !== null
+    ? '<div class="sc"><div class="sc-lbl">Tỷ lệ ký quỹ Rtt</div>'
+      + '<div class="sc-val" style="color:'+(k.rtt<80?'var(--red)':k.rtt<85?'var(--amber)':'var(--green)')+'">'+k.rtt+'%</div>'
+      + '<div class="sc-sub '+(k.rtt<80?'tr-dn':k.rtt<85?'tr-dn':'tr-up')+'">'+(k.rtt<80?'&#x1F6A8; NGUY HIỂM &mdash; Sắp Force Sell':k.rtt<85?'&#x26A0; Cảnh báo &mdash; ngưỡng 80%':'&#x2713; An toàn')+'</div></div>'
+    : '<div class="sc"><div class="sc-lbl">Tình trạng Margin</div><div style="font-size:12px;margin-top:4px;color:var(--text3)">'+(k.margin?'Đang sử dụng Margin':'Không dùng Margin')+'</div></div>';
+  col.innerHTML =
+    '<div class="sc"><div class="sc-lbl">Tổng AUM</div>'
+    + '<div class="sc-val">'+k.aum+'</div>'
+    + '<div class="sc-sub '+(up?'tr-up':'tr-dn')+'">'+(up?'&#x25B2;':'&#x25BC;')+' '+Math.abs(k.aumTrend).toFixed(1)+'% so với tháng trước</div>'
+    + '<div class="mini-chart">'+bars+'</div></div>'
+    + rttBlock
+    + '<div class="sc"><div class="sc-lbl">Sản phẩm đang dùng</div><div class="prod-tags">'+prods+'</div></div>'
+    + '<div class="sc"><div class="sc-lbl">Tiền mặt nhàn rỗi</div><div class="sc-val">'+k.cash+'</div><div class="sc-sub tr-fl">Chưa phân bổ &middot; Cơ hội iPower</div></div>'
+    + '<div class="sc">'
+    + '<div class="sc-lbl">Khẩu vị rủi ro</div>'
+    + '<span class="tier-badge" style="background:'+tc.bg+';color:'+tc.tx+'">'+k.tier+'</span>'
+    + '<div style="font-size:11px;color:var(--text2);margin-top:7px;line-height:1.55;padding:6px 8px;background:var(--surface2);border-radius:6px">'+k.risk+'</div>'
+    + '</div>'
+    + '<div class="sc"><div class="sc-lbl">Điểm gắn kết</div><div class="sc-val">'+k.eng+'<span style="font-size:13px;color:var(--text3)">/10</span></div><div class="sc-sub tr-fl">Liên hệ cuối: '+k.lastCx+'</div></div>';
+}
+
+// ─── RENDER CENTER ───────────────────────────────────────────────────────────
+function renderCenter(k) {
+  var col = document.getElementById('cc');
+  var resolvedSet = k._resolved || [];
+  var activeAlerts = k.alerts.filter(function(a, idx){ return resolvedSet.indexOf(idx) === -1; });
+  var rangeFiltered = activeAlerts.filter(function(a){ return alertInRange(a.type); });
+  var visible = alertLevelFilter === 'all' ? rangeFiltered : rangeFiltered.filter(function(a){ return a.type === alertLevelFilter; });
+  var hidden  = activeAlerts.length - rangeFiltered.length;
+  var filterBanner = hidden > 0
+    ? '<div style="font-size:11px;color:var(--amber);padding:6px 2px">&#x26A0; Đang lọc theo ngày &mdash; '+hidden+' alert ẩn. <span style="cursor:pointer;color:var(--accent)" id="clr-date-btn">Xóa lọc</span></div>'
+    : '';
+  var cntU = activeAlerts.filter(function(a){ return a.type==='urgent'; }).length;
+  var cntW = activeAlerts.filter(function(a){ return a.type==='warning'; }).length;
+  var cntO = activeAlerts.filter(function(a){ return a.type==='opp'; }).length;
+  var cntI = activeAlerts.filter(function(a){ return a.type==='info'; }).length;
+  var afBar = '<div class="alert-filter-bar">'
+    + '<button class="af-btn'+(alertLevelFilter==='all'?' on-all':'')+'" data-af="all">Tất cả ('+activeAlerts.length+')</button>'
+    + (cntU ? '<button class="af-btn'+(alertLevelFilter==='urgent'?' on-red':'')+'" data-af="urgent">&#x1F534; Khẩn ('+cntU+')</button>' : '')
+    + (cntW ? '<button class="af-btn'+(alertLevelFilter==='warning'?' on-amb':'')+'" data-af="warning">&#x1F7E1; Cao ('+cntW+')</button>' : '')
+    + (cntO ? '<button class="af-btn'+(alertLevelFilter==='opp'?' on-acc':'')+'" data-af="opp">&#x1F7E2; Vừa ('+cntO+')</button>' : '')
+    + (cntI ? '<button class="af-btn'+(alertLevelFilter==='info'?' on-blu':'')+'" data-af="info">&#x1F535; Theo dõi ('+cntI+')</button>' : '')
+    + '</div>';
+  var aHtml = visible.map(function(a, ai) {
+    var origIdx = k.alerts.indexOf(a);
+    var tags = a.tags.map(function(t){ return '<span class="ac-tag" style="'+t.s+'">'+t.l+'</span>'; }).join('');
+    return '<div class="ac '+a.type+'" data-ai="'+ai+'" data-idx="'+origIdx+'">'
+      + '<div class="ac-top" onclick="togDetail(this.parentNode)">'
+      + '<div class="ac-icon" style="background:'+a.iBg+'">'+a.icon+'</div>'
+      + '<div class="ac-body"><div class="ac-title-txt">'+a.title+'</div>'
+      + '<div class="ac-meta">'+tags+'</div></div>'
+      + '<span class="ac-time">'+a.time+'</span></div>'
+      + '<div class="ac-footer">'
+      + '<button class="ac-btn ac-btn-done" data-status="done">&#x2705; Đã xử lý</button>'
+      + '<button class="ac-btn ac-btn-skip" data-status="skip">&#x23ED; Bỏ qua</button>'
+      + '<span class="ac-expand" onclick="togDetail(this.closest(\'.ac\'))">Chi tiết &#x2193;</span>'
+      + '</div>'
+      + '<div class="ac-detail">'
+      + '<div class="ac-why">'+a.why+'</div>'
+      + '<div class="ac-act"><div class="ac-act-lbl">Hành động gợi ý</div>'+a.act+'</div>'
+      + '</div></div>';
+  }).join('');
+  col.innerHTML = filterBanner + afBar
+    + '<div class="sec-title">Alert cần xử lý &middot; ' + visible.length + (hidden>0?' ('+hidden+' ẩn)':'') + '</div>'
+    + (aHtml || '<div style="font-size:11px;color:var(--text3);padding:10px 2px">&#x2705; Không còn alert nào cần xử lý</div>');
+  // Bind clear filter button
+  var clrBtn = document.getElementById('clr-date-btn');
+  if (clrBtn) clrBtn.onclick = clearDateFilter;
+  // Bind alert level filter buttons
+  col.querySelectorAll('.af-btn[data-af]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      alertLevelFilter = this.getAttribute('data-af');
+      renderCenter(k);
+    });
+  });
+  // Bind action buttons via event delegation
+  col.addEventListener('click', function(e) {
+    var btn = e.target.closest('.ac-btn[data-status]');
+    if (btn && !btn.classList.contains('acted')) markAlert(btn);
+  });
+}
+
+function togDetail(card) {
+  var d = card.querySelector('.ac-detail');
+  if (!d) return;
+  var open = d.classList.toggle('open');
+  var hint = card.querySelector('.ac-expand');
+  if (hint) hint.textContent = open ? 'Ẩn &#x2191;' : 'Chi tiết &#x2193;';
+}
+
+function markAlert(btn) {
+  var status = btn.getAttribute('data-status');
+  var card = btn.closest('.ac');
+  var idx = parseInt(card.getAttribute('data-idx'), 10);
+  var title = card.querySelector('.ac-title-txt').textContent.trim();
+  var k = KH[activeIdx];
+  var now = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  var date = new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+  card.querySelectorAll('.ac-btn[data-status]').forEach(function(b){ b.disabled=true; b.classList.add('acted'); });
+  card.classList.add('ac-resolving');
+
+  if (!k._resolved) k._resolved = [];
+  k._resolved.push(idx);
+
+  ALERT_HISTORY.push({kh:k.name, acct:k.acct, tier:k.tier, title:title, status:status, time:now, date:date});
+  toast((status==='done'?'✅ Đã xử lý: ':'⏭ Bỏ qua: ') + title.slice(0,38) + (title.length>38?'...':''));
+
+  setTimeout(function(){
+    if (activeIdx >= 0 && KH[activeIdx] === k) renderCenter(k);
+  }, 220);
+}
+
+// ─── RENDER RIGHT ─────────────────────────────────────────────────────────────
+function renderRight(k) {
+  var col = document.getElementById('rc');
+  var cpHtml = k.cplt.map(function(s, i) {
+    return '<div class="cplt-sug" data-ci="'+i+'">'
+      + '<div class="cs-lbl">'+s.p+'</div>'
+      + s.t + '</div>';
+  }).join('');
+  var totU = KH.reduce(function(n,c){ return n+c.alerts.filter(function(a){ return a.type==='urgent'; }).length; }, 0);
+  var totO = KH.reduce(function(n,c){ return n+c.alerts.filter(function(a){ return a.type==='opp'; }).length; }, 0);
+  col.innerHTML =
+    '<div class="cplt-box">'
+    + '<div class="cplt-hdr"><div class="cplt-dot"></div><span class="cplt-title">Wi Pro Copilot &middot; '+k.name.split(' ').pop()+'</span></div>'
+    + '<div class="cplt-prompt">Wi Pro Copilot &middot; KH có '+k.alerts.length+' alerts cần xử lý:</div>'
+    + cpHtml + '</div>'
+    + '<div class="sc"><div class="sc-lbl">Toàn bộ danh sách KH của tôi</div>'
+    + '<div class="stat-mini">'
+    + '<div class="stat-item"><div class="stat-num">'+KH.length+'</div><div class="stat-lbl">Tổng KH</div></div>'
+    + '<div class="stat-item"><div class="stat-num" style="color:var(--red)">'+totU+'</div><div class="stat-lbl">Cần gọi ngay</div></div>'
+    + '<div class="stat-item"><div class="stat-num" style="color:var(--amber)">'+totO+'</div><div class="stat-lbl">Cơ hội</div></div>'
+    + '</div></div>';
+  // Copilot suggestion click
+  col.querySelectorAll('.cplt-sug').forEach(function(el) {
+    el.onclick = function() {
+      var i = parseInt(el.getAttribute('data-ci'));
+      toast('⚡ Copilot: ' + k.cplt[i].t.slice(0,50) + '...');
+    };
+  });
+}
+
+// ─── COPILOT DRAWER ───────────────────────────────────────────────────────────
+function openCopilot() {
+  document.getElementById('cp-ov').classList.add('open');
+  document.getElementById('cp-panel').classList.add('open');
+  renderCopilot();
+}
+function closeCopilot() {
+  document.getElementById('cp-ov').classList.remove('open');
+  document.getElementById('cp-panel').classList.remove('open');
+}
+function renderCopilot() {
+  if (activeIdx < 0) return;
+  var k = KH[activeIdx];
+  document.getElementById('cp-sub').textContent = k.name + ' · ' + k.tier + ' · AUM ' + k.aum;
+  var khEl = document.getElementById('cp-kh');
+  khEl.style.display = 'flex';
+  var tc = TIER_COLORS[k.tier] || {bg:'#E8F2FF',tx:'#3D5A7A'};
+  var rttTag = '';
+  if (k.rtt !== null) {
+    var rbg = k.rtt < 80 ? 'var(--red-bg)' : 'var(--amber-bg)';
+    var rcl = k.rtt < 80 ? 'var(--red)' : 'var(--amber)';
+    rttTag = '<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:'+rbg+';color:'+rcl+'">Rtt '+k.rtt+'%</span>';
+  }
+  khEl.innerHTML = '<div class="cp-kh-av" style="background:'+k.av+';color:'+k.avt+'">'+k.initials+'</div>'
+    + '<div><div class="cp-kh-name">'+k.name+'</div><div class="cp-kh-meta">'+k.acct+' &middot; '+k.risk+'</div></div>'
+    + '<div class="cp-kh-r"><div class="cp-kh-aum">'+k.aum+'</div><div class="cp-kh-tier">'+rttTag+'</div></div>';
+  var urgents  = k.alerts.filter(function(a){ return a.type==='urgent'; });
+  var warnings = k.alerts.filter(function(a){ return a.type==='warning'; });
+  var opps     = k.alerts.filter(function(a){ return a.type==='opp'; });
+  function cpCard(a) {
+    var cls = {urgent:'u',warning:'w',opp:'o'}[a.type] || '';
+    return '<div class="cp-card '+cls+'">'
+      + '<div class="cp-card-top"><div class="cp-card-icon" style="background:'+a.iBg+'">'+a.icon+'</div>'
+      + '<div class="cp-card-bd"><div class="cp-card-title">'+a.title+'</div>'
+      + '<div class="cp-card-why">'+a.why+'</div></div></div>'
+      + '<div class="cp-card-act"><div class="cp-act-lbl">Hành động gợi ý</div>'+a.act+'</div>'
+      + '<div class="cp-btns">'
+      + '<button class="cp-btn-do" data-status="done">&#x2705; Thực hiện ngay</button>'
+      + '<button class="cp-btn-sk" data-status="skip">&#x23ED; Bỏ qua</button>'
+      + '</div></div>';
+  }
+  var html = '';
+  if (urgents.length)  html += '<div class="cp-sec">&#x1F534; Xử lý khẩn &mdash; '+urgents.length+' alert</div>'+urgents.map(cpCard).join('');
+  if (warnings.length) html += '<div class="cp-sec">&#x1F7E1; Ưu tiên cao &mdash; '+warnings.length+' alert</div>'+warnings.map(cpCard).join('');
+  if (opps.length)     html += '<div class="cp-sec">&#x1F7E2; Cơ hội &mdash; '+opps.length+' alert</div>'+opps.map(cpCard).join('');
+  if (!html) html = '<div class="hist-empty">Không có alert nào trong khoảng thời gian đã chọn.</div>';
+  var body = document.getElementById('cp-body');
+  body.innerHTML = html;
+  body.onclick = function(e) {
+    var btn = e.target.closest('button[data-status]');
+    if (btn && !btn.disabled) {
+      var card = btn.closest('.cp-card');
+      var title = card.querySelector('.cp-card-title').textContent.trim();
+      var st = btn.getAttribute('data-status');
+      var now = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+      var date = new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
+      card.querySelectorAll('button[data-status]').forEach(function(b){ b.disabled=true; });
+      card.style.opacity = '0.5';
+      ALERT_HISTORY.push({kh:k.name, acct:k.acct, tier:k.tier, title:title, status:st, time:now, date:date});
+      toast((st==='done'?'✅ Thực hiện: ':'⏭ Bỏ qua: ') + title.slice(0,38) + (title.length>38?'...':''));
+    }
+  };
+}
+function cpSend() {
+  var inp = document.getElementById('cp-inp');
+  var msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  var body = document.getElementById('cp-body');
+  body.innerHTML += '<div class="cp-bubble me">'+msg+'</div>';
+  body.scrollTop = body.scrollHeight;
+  var k = activeIdx >= 0 ? KH[activeIdx] : null;
+  var replies = k ? [
+    'Với hồ sơ ' + k.name + ' (' + k.tier + '), tôi gợi ý ưu tiên xử lý ' + k.alerts.filter(function(a){ return a.type==='urgent'; }).length + ' alert khẩn trước.',
+    'KH đang có ' + k.cash + ' tiền mặt nhàn rỗi. Có thể đề xuất iPower hoặc iBond ngắn hạn.',
+    'Điểm gắn kết ' + k.eng + '/10. Lần liên hệ cuối: ' + k.lastCx + '. Nên liên hệ trong hôm nay.',
+    k.cplt.length > 0 ? 'Gợi ý hàng đầu: ' + k.cplt[0].t : 'Không có gợi ý bổ sung.'
+  ] : ['Vui lòng chọn một khách hàng để Copilot phân tích cụ thể.'];
+  var resp = replies[Math.floor(Math.random() * replies.length)];
+  setTimeout(function(){
+    body.innerHTML += '<div class="cp-bubble">'+resp+'</div>';
+    body.scrollTop = body.scrollHeight;
+  }, 600);
+}
+
+// ─── HISTORY ─────────────────────────────────────────────────────────────────
+function openHistory() {
+  renderHistory();
+  document.getElementById('hist-ov').classList.add('open');
+  document.getElementById('hist-panel').classList.add('open');
+}
+function closeHistory() {
+  document.getElementById('hist-ov').classList.remove('open');
+  document.getElementById('hist-panel').classList.remove('open');
+}
+function renderHistory() {
+  var body = document.getElementById('hist-body');
+  var data = (histFilter === 'all' ? ALERT_HISTORY : ALERT_HISTORY.filter(function(h){ return h.status===histFilter; })).slice().reverse();
+  if (!data.length) {
+    body.innerHTML = ALERT_HISTORY.length === 0
+      ? '<div class="hist-empty">Chưa có lịch sử nào.<br>Mở một alert &#x2192; nhấn <b>Đã xử lý</b> hoặc <b>Bỏ qua</b>.</div>'
+      : '<div class="hist-empty">Không có kết quả cho bộ lọc này.</div>';
+    return;
+  }
+  var doneN = data.filter(function(h){ return h.status==='done'; }).length;
+  var skipN = data.filter(function(h){ return h.status==='skip'; }).length;
+  body.innerHTML = '<div class="hist-cnt">'+data.length+' mục &middot; &#x2705; '+doneN+' đã xử lý &middot; &#x23ED; '+skipN+' bỏ qua</div>'
+    + data.map(function(h){
+      return '<div class="hist-row">'
+        + '<div class="hist-badge" style="background:'+(h.status==='done'?'#EAF3DE':'#E8F2FF')+'">'+(h.status==='done'?'&#x2705;':'&#x23ED;')+'</div>'
+        + '<div class="hist-info"><div><span class="hist-kh">'+h.kh+'</span><span class="hist-acct">'+h.acct+'</span>'
+        + '<span style="font-size:10px;padding:1px 6px;border-radius:8px;background:#E8F2FF;color:#3D5A7A;margin-left:4px">'+h.tier+'</span></div>'
+        + '<div class="hist-trig">'+h.title+'</div>'
+        + '<div style="font-size:10px;color:var(--text3);margin-top:3px">'+h.date+'</div></div>'
+        + '<div class="hist-time">'+h.time+'</div></div>';
+    }).join('');
+}
+
+// ─── EVENT BINDINGS (all via addEventListener, NO inline event handlers) ─────
+document.addEventListener('DOMContentLoaded', function() {
+  // Login
+  document.getElementById('login-btn').addEventListener('click', doLogin);
+  document.getElementById('p').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+  document.getElementById('u').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('p').focus(); });
+  // Logout
+  document.getElementById('broker-av').addEventListener('click', doLogout);
+  // Nav view switch (Dashboard <-> Khách hàng)
+  document.querySelectorAll('.nav-icon[data-view]').forEach(function(n) {
+    n.addEventListener('click', function(){ switchNav(this.getAttribute('data-view')); });
+  });
+  // Dashboard date filter (tra cứu trong 2 năm gần nhất)
+  document.getElementById('dash-date-from').addEventListener('change', applyDashDateFilter);
+  document.getElementById('dash-date-to').addEventListener('change', applyDashDateFilter);
+  document.getElementById('dash-df-clr').addEventListener('click', clearDashDateFilter);
+  document.querySelectorAll('.dash-rq-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(){ setDashRange(this.getAttribute('data-range')); });
+  });
+  // Date filter
+  document.getElementById('date-from').addEventListener('change', applyDateFilter);
+  document.getElementById('date-to').addEventListener('change', applyDateFilter);
+  document.getElementById('df-clr').addEventListener('click', clearDateFilter);
+  // Topbar buttons
+
+  // Ghi chú KH
+  document.getElementById('btn-note').addEventListener('click', openNoteModal);
+  document.getElementById('note-close').addEventListener('click', closeNoteModal);
+  document.getElementById('note-cancel').addEventListener('click', closeNoteModal);
+  document.getElementById('note-ov').addEventListener('click', function(e){ if (e.target === this) closeNoteModal(); });
+  document.getElementById('note-save').addEventListener('click', saveNote);
+  document.getElementById('btn-hist').addEventListener('click', openHistory);
+  document.getElementById('btn-copilot').addEventListener('click', openCopilot);
+  // Sort buttons
+  document.querySelectorAll('.f-sort-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      sortMode = this.getAttribute('data-sort');
+      document.querySelectorAll('.f-sort-btn').forEach(function(b){ b.classList.remove('on'); });
+      this.classList.add('on');
+      // Update sort button text for AUM
+      var aumBtn = document.querySelector('.f-sort-btn[data-sort="aum"]');
+      if (aumBtn) aumBtn.textContent = 'AUM &#x2193;';
+      renderList(getFiltered());
+    });
+  });
+  // KH search
+  document.getElementById('kh-search').addEventListener('input', function() {
+    searchQ = this.value;
+    renderList(getFiltered());
+  });
+  // Priority chips (multi-select toggle)
+  document.querySelectorAll('#f-prio-chips .f-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      var prio = this.getAttribute('data-prio');
+      filterPrios[prio] = !filterPrios[prio];
+      this.classList.toggle('on', !!filterPrios[prio]);
+      renderList(getFiltered());
+    });
+  });
+  // Product chips (multi-select toggle)
+  document.querySelectorAll('#f-prod-chips .f-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      var prod = this.getAttribute('data-prod');
+      filterProds[prod] = !filterProds[prod];
+      this.classList.toggle('on', !!filterProds[prod]);
+      renderList(getFiltered());
+    });
+  });
+  // Toggle filter panel
+  var toggleBtn = document.getElementById('f-toggle-btn');
+  if (toggleBtn) toggleBtn.addEventListener('click', function() {
+    var panel = document.getElementById('f-panel');
+    var open = panel.classList.toggle('open');
+    this.innerHTML = open ? 'Lọc &#x25B4;' : 'Lọc &#x25BE;';
+  });
+  // Reset all filters
+  var resetBtn = document.getElementById('f-reset-btn');
+  if (resetBtn) resetBtn.addEventListener('click', function() {
+    filterPrios = {}; filterProds = {};
+    document.querySelectorAll('#f-prio-chips .f-chip, #f-prod-chips .f-chip').forEach(function(c){ c.classList.remove('on'); });
+    renderList(getFiltered());
+  });
+  // Copilot drawer
+  document.getElementById('cp-ov').addEventListener('click', closeCopilot);
+  document.querySelectorAll('.cp-tab').forEach(function(btn) {
+    btn.addEventListener('click', function() { switchCopilotTab(this.getAttribute('data-tab')); });
+  });
+  document.getElementById('cp-close').addEventListener('click', closeCopilot);
+  document.getElementById('cp-api-key').addEventListener('click', cpSetApiKey);
+  document.getElementById('cp-send').addEventListener('click', cpSend);
+  document.getElementById('cp-inp').addEventListener('keydown', function(e){ if(e.key==='Enter') cpSend(); });
+  // Appointment modal (Đặt hẹn)
+  document.getElementById('appt-add-btn').addEventListener('click', function(){ openApptForm(null); });
+  // Bộ lọc tra cứu lịch hẹn
+  document.getElementById('appt-date-from').addEventListener('change', applyApptDateFilter);
+  document.getElementById('appt-date-to').addEventListener('change', applyApptDateFilter);
+  document.getElementById('appt-df-clr').addEventListener('click', clearApptDateFilter);
+  document.querySelectorAll('.appt-rq-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(){ setApptRange(this.getAttribute('data-arange')); });
+  });
+  document.getElementById('appt-result-filter').addEventListener('change', function(){
+    apptFilterResult = this.value;
+    renderAppointmentList();
+  });
+  document.getElementById('appt-search').addEventListener('input', function(){
+    apptFilterSearch = this.value;
+    renderAppointmentList();
+  });
+  document.getElementById('sched-close').addEventListener('click', closeSchedule);
+  document.getElementById('sched-cancel').addEventListener('click', closeSchedule);
+  document.getElementById('sched-ov').addEventListener('click', function(e){ if(e.target===this) closeSchedule(); });
+  document.getElementById('sched-save').addEventListener('click', saveAppointment);
+  // Hình thức = single-select
+  document.querySelectorAll('#sched-types .sm-type').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('#sched-types .sm-type').forEach(function(b){ b.classList.remove('on'); });
+      this.classList.add('on');
+    });
+  });
+  // Sản phẩm tư vấn = multi-select toggle
+  document.querySelectorAll('#sched-prods .sm-type').forEach(function(btn) {
+    btn.addEventListener('click', function() { this.classList.toggle('on'); });
+  });
+  // History drawer
+  document.getElementById('hist-ov').addEventListener('click', closeHistory);
+  document.getElementById('hist-close').addEventListener('click', closeHistory);
+  // Load knowledge base từ bot_knowledge.md
+  fetch('bot_knowledge.md').then(function(r){ return r.text(); }).then(function(t){ EXTRA_KNOWLEDGE = t; }).catch(function(){});
+  document.querySelectorAll('#hist-tabs .kf').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      histFilter = this.getAttribute('data-hf');
+      document.querySelectorAll('#hist-tabs .kf').forEach(function(b){ b.classList.remove('active'); });
+      this.classList.add('active');
+      renderHistory();
+    });
+  });
+});
+
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+
+// 33 TRIGGER CATALOG — iWP AI Alert System v1.0
+// Nguồn: Ma_tran_33_Trigger_iWP_AI · 6 nhóm A→F
+var TRIGGER_CATALOG = {
+  A1:{grp:'A',prod:'Margin',prio:'urgent',name:'Margin Rtt cảnh báo lần 1 (80–85%)',act:'Tư vấn nộp thêm ký quỹ hoặc bán cổ phiếu. Gọi điện ngay khi nhận thông báo.',src:'Realtime Core'},
+  A2:{grp:'A',prod:'Margin',prio:'urgent',name:'Margin Rtt cảnh báo lần 2 (80–85%)',act:'Gọi điện/nhắn tin ngay — sẽ Force Sell vào sáng hôm sau nếu không bổ sung ký quỹ.',src:'Realtime Core'},
+  A3:{grp:'A',prod:'Margin',prio:'urgent',name:'Margin Force Sell (Rtt < 80%)',act:'Tư vấn bổ sung tài sản đảm bảo trước 8h phiên làm việc kế tiếp, nếu không sẽ bị FS theo quy định.',src:'Realtime Core'},
+  A4:{grp:'A',prod:'Margin',prio:'urgent',name:'Nợ Margin đến hạn T-5',act:'Tư vấn KH gia hạn nợ trước ngày T-1 hoặc thanh toán nợ muộn nhất trước 15h ngày T.',src:'Đầu ngày T-5'},
+  A5:{grp:'A',prod:'Margin',prio:'urgent',name:'Nợ Margin đến hạn T-3',act:'Tư vấn KH gia hạn nợ trước ngày T-1 hoặc thanh toán nợ muộn nhất trước 15h ngày T.',src:'Đầu ngày T-3'},
+  A6:{grp:'A',prod:'Margin',prio:'urgent',name:'Nợ Margin đến hạn T-1',act:'Tư vấn KH gia hạn nợ hoặc thanh toán nợ muộn nhất trước 15h ngày T. Bắt buộc realtime.',src:'Đầu ngày T-1'},
+  A7:{grp:'A',prod:'Margin',prio:'urgent',name:'Nợ Margin / NAV < 100%',act:'Tư vấn tăng tỷ lệ lên >100%. Lên kế hoạch tái cơ cấu danh mục cùng KH.',src:'DWH EOD'},
+  A8:{grp:'A',prod:'Cổ phiếu',prio:'urgent',name:'CP tập trung >40% NAV giảm sàn',act:'Liên hệ ngay. Đánh giá cắt lỗ hay giữ tùy tình huống thực tế của KH.',src:'Realtime Price Engine'},
+  A9:{grp:'A',prod:'Phái sinh',prio:'urgent',name:'Phái sinh TLSD 85–87% cảnh báo cao',act:'Chủ động nhắc KH theo dõi. Nếu tiếp tục tăng, hướng dẫn nộp bổ sung ký quỹ ngay.',src:'Realtime Core Derivatives'},
+  A10:{grp:'A',prod:'Phái sinh',prio:'urgent',name:'Phái sinh TLSD 87–90% gọi ký quỹ bổ sung',act:'Gọi điện ngay trong phiên. Hướng dẫn KH nộp bổ sung hoặc tự đóng giảm vị thế về TLSD < 85%.',src:'Realtime Core Derivatives'},
+  A11:{grp:'A',prod:'Phái sinh',prio:'urgent',name:'Phái sinh TLSD ≥90% — đóng vị thế bắt buộc',act:'Gọi điện khẩn cấp. Cảnh báo KH về rủi ro TCBS đóng vị thế bắt buộc. Hỗ trợ KH chủ động đóng trước.',src:'Realtime Core Derivatives'},
+  A12:{grp:'A',prod:'Cổ phiếu',prio:'urgent',name:'CP bị hủy niêm yết / đình chỉ / kiểm soát',act:'Thông báo ngay. Hỗ trợ KH hiểu rõ quyền lợi, xử lý lô CP bị hạn chế giao dịch.',src:'Realtime Core Market Data'},
+  A13:{grp:'A',prod:'Cổ phiếu',prio:'urgent',name:'Danh mục Stock chạm lỗ 10%',act:'Liên hệ ngay để trao đổi. Đề xuất cắt lỗ một phần hoặc tái cơ cấu sang mã/ngành tốt hơn.',src:'DWH Portfolio EOD'},
+  B1:{grp:'B',prod:'iBond',prio:'warning',name:'iBond đến hạn tất toán trong 7 ngày',act:'Liên hệ ngay tư vấn tái đầu tư gốc vào iBond kỳ tiếp hoặc SP phù hợp trước khi tiền về TK.',src:'Core Bond System'},
+  B2:{grp:'B',prod:'iBond · iPower',prio:'warning',name:'Coupon lãi TP về TK chưa tái đầu tư sau 3 ngày',act:'Gợi ý tái đầu tư coupon vào iBond kỳ tiếp hoặc kích hoạt iPower sinh lãi qua đêm.',src:'Core Bond System'},
+  B3:{grp:'B',prod:'Margin',prio:'warning',name:'Gói Margin ưu đãi hết hạn trong 7 ngày',act:'Tư vấn gia hạn gói deal hoặc chuyển sang gói lãi suất phù hợp trước khi lãi tiêu chuẩn áp dụng.',src:'Core Database'},
+  B4:{grp:'B',prod:'Cổ phiếu',prio:'warning',name:'Quyền mua CP — còn 5 ngày hết hạn nộp tiền',act:'Nhắc KH, tư vấn quyết định mua hay bán quyền tùy tình huống tài chính cụ thể.',src:'Core Corporate Actions DB'},
+  B6:{grp:'B',prod:'Đa SP',prio:'opp',name:'Dòng tiền lớn >100tr chưa phân bổ sau 24h',act:'Gợi ý kích hoạt iPower ngay và lên kế hoạch phân bổ dài hạn phù hợp khẩu vị KH.',src:'Core Cash Flow System'},
+  C1:{grp:'C',prod:'iBond',prio:'urgent',name:'Tất toán iBond trước kỳ hạn',act:'Gọi điện trực tiếp ngay. Tìm hiểu lý do, review hiệu suất, đề xuất điều chỉnh gói thay vì hủy hoàn toàn.',src:'Core Bond System'},
+  C2:{grp:'C',prod:'Đa SP',prio:'warning',name:'Bán/dừng sao chép đột biến >50% AUM từng SP',act:'Liên hệ ngay xác nhận ý định. Nếu KH chốt lời/cần tiền, đề xuất tái đầu tư vào SP phù hợp ngay hôm nay.',src:'Realtime Order System'},
+  C3:{grp:'C',prod:'Margin',prio:'warning',name:'Giảm AUM Margin đột biến >50% dư nợ',act:'Liên hệ tìm hiểu lý do bán gấp. Nếu do nhu cầu thanh khoản, đề xuất giải pháp thay thế phù hợp.',src:'Core Margin DB'},
+  C4:{grp:'C',prod:'Rút tiền',prio:'urgent',name:'Rút tiền lớn ≥30% AUM tổng',act:'Hỏi thăm lý do rút vốn lớn đột ngột. Gợi ý tái kích hoạt iPower ngay khi có dòng tiền về.',src:'Core Cash Flow DB'},
+  D1:{grp:'D',prod:'Đa SP',prio:'warning',name:'KH hủy gán đối tác iWP',act:'Gửi tin nhắn hỏi thăm trong 24h. Ghi nhận lý do vào CRM để cải thiện chất lượng dịch vụ.',src:'CRM Partner System'},
+  E1:{grp:'E',prod:'→ iPower',prio:'warning',name:'Tiền mặt >100tr chưa kích hoạt iPower',act:'Tiền đang để không mỗi đêm mất lãi — hướng dẫn KH đăng ký iPower ngay. Bật Auto Sweeping.',src:'Core Cash Balance DB'},
+  E2:{grp:'E',prod:'→ Đa SP',prio:'warning',name:'Cash >100tr nhàn rỗi 1 tuần chưa giao dịch',act:'Liên hệ tìm hiểu nhu cầu, đối chiếu chân dung KH để gợi ý SP phù hợp nhất (iPower, iBond, Fundmart, iOptima).',src:'Core Cash Balance + C360'},
+  E3:{grp:'E',prod:'CP → iTracker',prio:'warning',name:'Giao dịch CP >3 lệnh/tháng chưa dùng iTracker',act:'iTracker theo dõi P&L từng mã và cảnh báo cắt lỗ tự động — không cần nhìn bảng điện suốt ngày.',src:'DWH Order Log'},
+  E4:{grp:'E',prod:'Stock → iPower',prio:'warning',name:'Tiền chờ mua stock >200tr chưa iPower',act:'Phần tiền dư có thể sinh lãi iPower tự động — bù đắp một phần chi phí lãi Margin hàng tháng.',src:'DWH + Core Cash Balance'},
+  E5:{grp:'E',prod:'Bond · Fund → iOptima',prio:'warning',name:'Bond+Fund AUM >1 tỷ chưa có iOptima',act:'Danh mục đủ lớn để cần chiến lược tái cân bằng tự động — iOptima tối ưu phân bổ không cần can thiệp.',src:'DWH Portfolio'},
+  E6:{grp:'E',prod:'Fundmart → iBond',prio:'opp',name:'Fund AUM >1 tỷ chưa có iBond',act:'Bổ sung 20% iBond sẽ tăng lợi suất cố định và giảm biến động tổng danh mục.',src:'DWH Portfolio'},
+  E7:{grp:'E',prod:'iReward → Đa SP',prio:'opp',name:'Ưu đãi iReward chưa sử dụng',act:'Liên hệ thông báo ưu đãi đang có sẵn, hướng dẫn KH kích hoạt trước hạn. Gợi ý SP tương ứng.',src:'Backend iReward'},
+  F1:{grp:'F',prod:'CP · Margin · iBond',prio:'opp',name:'Mở TK >30 ngày chưa giao dịch đầu tiên',act:'Gợi ý GD đầu tiên với quy mô nhỏ. Gửi list ưu đãi: Margin 7.89%, giảm lãi Bond lần đầu.',src:'DWH'},
+  F2:{grp:'F',prod:'Margin',prio:'opp',name:'Thỏa ưu đãi Margin — KH ngủ đông >180 ngày',act:'Gọi điện hỏi thăm tình trạng tài chính. Đề xuất ưu đãi riêng để khởi động lại dựa trên iReward.',src:'DWH Cross-product'},
+  F3:{grp:'F',prod:'iBond',prio:'opp',name:'Từng dùng Bond nay dừng >30 ngày',act:'Gửi ưu đãi Bond dành cho KH comeback. Đề nghị lên lịch tư vấn 15 phút.',src:'DWH Survey + Portfolio'}
+};
+
+const KH=[
+// ── KH 1: Platinum VIP · Margin Rtt lần 1 + Nợ đến hạn ───────────────────────
+{
+    id:'105C118273',name:'Đặng Hoàng Long',initials:'HL',
+    tier:'Platinum VIP',risk:'LV1 — An Toàn (Conservative)',
+    aum:'4.2 tỷ',aumTrend:3.1,bars:[40,50,60,55,65,60,70],
+    joinDate:'2024-03-12',marginDebt:1600,
+    turnover:{Stock:0,Bond:900,Fundmart:0,iTracker:0,iPower:320,iOptima:0},
+    rtt:82,margin:true,
+    prods:['Margin','iBond','iPower'],
+    allProds:['Margin','iBond','iPower','CP','iOptima','Fundmart','iTracker'],
+    cash:'280tr',eng:8.1,lastCx:'5 ngày trước',acct:'105C118273',
+    av:'#FFDAD5',avt:'#C41C16',online:true,
+    badges:['⚡ A1 Margin Rtt 82.3%','⚡ A4 Nợ đến hạn T-5'],
+    alerts:[
+    {type:'urgent',trigger:'A1',icon:'⚡',iBg:'#FCF3F3',
+     title:'[A1] Margin Rtt vi phạm ngưỡng cảnh báo lần 1 — Rtt hiện tại 82.3%',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Margin',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Tiểu khoản ký quỹ ghi nhận Rtt = 82.3% vào phiên đóng cửa hôm nay, vi phạm ngưỡng cảnh báo lần 1 (80% < Rtt < 85%). KH đã nhận SMS thông báo lần 1.',
+     act:'Gọi điện ngay tối hôm nay. Tư vấn nộp thêm ký quỹ hoặc bán bớt cổ phiếu để đưa Rtt về > 85%.'},
+    {type:'urgent',trigger:'A4',icon:'⚡',iBg:'#FCF3F3',
+     title:'[A4] Nợ Margin 1.6 tỷ đến hạn T-5 — Hạn chót 09/07/2026',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Margin',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Khoản dư nợ Margin 1.6 tỷ sẽ đến hạn vào ngày 09/07/2026. Hôm nay là T-5, cần xử lý sớm để tránh phí phạt.',
+     act:'Tư vấn KH gia hạn nợ trước ngày T-1 (08/07) hoặc thanh toán nợ muộn nhất trước 15h ngày 09/07.'},
+    {type:'warning',trigger:'B3',icon:'⏰',iBg:'#FAEEDA',
+     title:'[B3] Gói Margin ưu đãi 7.9%/năm sắp hết hạn — còn 7 ngày',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'Margin',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Gói deal Margin ưu đãi lãi suất cố định 7.9%/năm trị giá 1.2 tỷ sẽ hết hạn vào ngày 11/07/2026. Sau hạn chuyển sang lãi tiêu chuẩn 9.2%.',
+     act:'Gọi điện thông báo thời hạn. Hỗ trợ KH gia hạn gói hoặc đăng ký gói ưu đãi mới trước 11/07.'},
+    {type:'warning',trigger:'E4',icon:'💡',iBg:'#FAEEDA',
+     title:'[E4] 280tr tiền chờ mua stock đang để không — chưa sinh lãi iPower',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'Stock → iPower',s:'background:#EAF3DE;color:#3B6D11'}],
+     time:'Hôm nay',
+     why:'Số dư sức mua 280tr trong tiểu khoản ký quỹ đang nằm không sinh lãi trong khi dư nợ Margin đang tốn lãi 7.9%/năm mỗi ngày.',
+     act:'Phần tiền dư có thể sinh lãi iPower tự động — bù một phần chi phí lãi Margin. Hướng dẫn KH bật Auto Sweeping.'}
+    ],
+    hist:[{icon:'📞',iBg:'#E6F1FB',title:'Tư vấn tái đầu tư iBond — lên phương án 3 mã Bond mới cho kỳ đáo hạn',tags:[{l:'Gần đây',s:'background:#EAF3DE;color:#3B6D11'},{l:'5 ngày trước',s:'background:#E8F2FF;color:#3D5A7A'}]}],
+    cplt:[{p:'Ưu tiên 1 — Ngay hôm nay',t:'Rtt 82.3% — gọi điện tối hôm nay, tư vấn nộp thêm ký quỹ hoặc bán bớt CP ↗'},{p:'Ưu tiên 2 — Trong tuần',t:'Nợ 1.6 tỷ đến hạn 09/07 — lên phương án gia hạn hoặc thanh toán ↗'},{p:'Cơ hội',t:'280tr tiền chờ stock đang mất lãi — hướng dẫn bật Auto Sweeping iPower ↗'}]
+  },
+// ── KH 2: Gold VIP · Bond đáo hạn + Churn rút tiền lớn ──────────────────────
+{
+    id:'105C229104',name:'Nguyễn Thúy Mai',initials:'TM',
+    tier:'Gold VIP',risk:'LV1 — An Toàn (Conservative)',
+    aum:'2.8 tỷ',aumTrend:-2.5,bars:[60,55,65,50,45,42,44],
+    joinDate:'2024-07-02',marginDebt:0,
+    turnover:{Stock:0,Bond:650,Fundmart:0,iTracker:0,iPower:280,iOptima:0},
+    rtt:null,margin:false,
+    prods:['iBond','iPower'],
+    allProds:['iBond','iPower','CP','iOptima','Fundmart','Margin','iTracker'],
+    cash:'400tr',eng:7.2,lastCx:'8 ngày trước',acct:'105C229104',
+    av:'#EAF3DE',avt:'#27500A',online:false,
+    badges:['⚠️ C4 Rút 35% AUM','📄 B1 iBond đáo hạn 7 ngày'],
+    alerts:[
+    {type:'urgent',trigger:'C4',icon:'⚠️',iBg:'#FCF3F3',
+     title:'[C4] Lệnh rút tiền lớn — 980tr (35% AUM) đang chờ xử lý',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Rút tiền',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Hệ thống ghi nhận lệnh rút tiền 980tr (35% tổng AUM 2.8 tỷ) về ngân hàng ngoài, đang trạng thái chờ xử lý trong ngày hôm nay.',
+     act:'Liên hệ hỏi thăm lý do rút vốn lớn đột ngột. Gợi ý giữ một phần trong iPower sinh lãi qua đêm thay vì rút toàn bộ.'},
+    {type:'warning',trigger:'B1',icon:'📄',iBg:'#FAEEDA',
+     title:'[B1] iBond MSN_B2026 đến hạn tất toán hoàn gốc — còn 7 ngày',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'Hành động ngay',s:'background:#FAEEDA;color:#854F0B'},{l:'iBond',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Lô iBond doanh nghiệp mã MSN_B2026 trị giá gốc 1.2 tỷ sẽ tất toán hoàn gốc vào ngày 11/07/2026.',
+     act:'Điểm chạm giữ dòng vốn quan trọng. Liên hệ trước 5 ngày, lên sẵn 2-3 phương án Bond/Fund mới mời tái tục.'},
+    {type:'warning',trigger:'B2',icon:'📄',iBg:'#FAEEDA',
+     title:'[B2] Coupon lãi iBond 45tr về TK đã 4 ngày — chưa được tái đầu tư',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'iBond · iPower',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'4 ngày trước',
+     why:'Coupon lãi định kỳ 45tr từ lô iBond đã credit vào tài khoản 4 ngày trước nhưng chưa được phân bổ hoặc tái đầu tư.',
+     act:'Gợi ý tái đầu tư coupon vào iBond kỳ tiếp hoặc kích hoạt iPower sinh lãi qua đêm tạm thời.'}
+    ],
+    hist:[{icon:'📞',iBg:'#E6F1FB',title:'Tư vấn danh mục iBond — review hiệu suất 6 tháng đầu năm',tags:[{l:'Gần đây',s:'background:#EAF3DE;color:#3B6D11'},{l:'8 ngày trước',s:'background:#E8F2FF;color:#3D5A7A'}]}],
+    cplt:[{p:'Ưu tiên 1 — Ngay hôm nay',t:'Lệnh rút 980tr đang chờ — liên hệ ngay hỏi thăm lý do và gợi ý giữ lại một phần ↗'},{p:'Ưu tiên 2 — Trong tuần',t:'iBond MSN_B2026 đến hạn 11/07 — lên phương án 2-3 mã Bond mới mời tái tục ↗'},{p:'Cơ hội',t:'Coupon 45tr chưa phân bổ — gợi ý iPower hoặc iBond kỳ mới ↗'}]
+  },
+// ── KH 3: Gold VIP · Stock lỗ 10% + Quyền mua + Cross-sell iOptima ────────────
+{
+    id:'105C334812',name:'Trần Việt Bách',initials:'VB',
+    tier:'Gold VIP',risk:'LV2 — Thận Trọng (Moderate Conservative)',
+    aum:'3.5 tỷ',aumTrend:-7.2,bars:[70,75,65,60,55,50,52],
+    joinDate:'2025-11-20',marginDebt:0,
+    turnover:{Stock:1100,Bond:500,Fundmart:380,iTracker:0,iPower:0,iOptima:0},
+    rtt:null,margin:false,
+    prods:['CP','iBond','Fundmart'],
+    allProds:['CP','iBond','Fundmart','iPower','iOptima','Margin','iTracker'],
+    cash:'150tr',eng:7.5,lastCx:'3 ngày trước',acct:'105C334812',
+    av:'#FCF3F3',avt:'#791F1F',online:true,
+    badges:['📊 A13 Stock lỗ -12.4%','⏰ B4 Quyền mua VCB 5 ngày'],
+    alerts:[
+    {type:'urgent',trigger:'A13',icon:'📊',iBg:'#FCF3F3',
+     title:'[A13] Danh mục Stock chạm lỗ -12.4% so với giá vốn',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Cổ phiếu',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Danh mục CP (VHM 35%, VCB 28%, HPG 22%, khác 15%) ghi nhận lỗ lâm thời -12.4% so với giá vốn — vượt ngưỡng cảnh báo 10%.',
+     act:'Gọi điện proactive chăm sóc. Đánh giá mã nào nên cắt lỗ, mã nào giữ dài hạn. Đề xuất iOptima Phòng Ngự cho phần tái cơ cấu.'},
+    {type:'warning',trigger:'B4',icon:'⏰',iBg:'#FAEEDA',
+     title:'[B4] Quyền mua CP VCB phát hành thêm — còn 5 ngày hết hạn nộp tiền',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'Cổ phiếu',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Quyền mua CP VCB phát hành thêm tỷ lệ 10:1 giá 12.500đ/CP, hạn nộp tiền đăng ký là 09/07/2026 (còn 5 ngày).',
+     act:'Thông báo ngay: số lượng quyền sở hữu, giá thực hiện ưu đãi và deadline. Tư vấn quyết định mua hay bán quyền.'},
+    {type:'warning',trigger:'E5',icon:'💡',iBg:'#FAEEDA',
+     title:'[E5] Bond+Fund AUM 2.8 tỷ chưa có iOptima — thiếu tái cân bằng tự động',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'Bond · Fund → iOptima',s:'background:#EAF3DE;color:#3B6D11'}],
+     time:'Tuần trước',
+     why:'Danh mục Bond (1.8 tỷ) + Fundmart (1.0 tỷ) đủ quy mô nhưng chưa có chiến lược tái cân bằng tự động qua iOptima.',
+     act:'Danh mục đủ lớn để cần tái cân bằng tự động — iOptima tối ưu phân bổ không cần can thiệp thủ công hàng tháng.'}
+    ],
+    hist:[{icon:'📞',iBg:'#E6F1FB',title:'Tư vấn cơ cấu lại danh mục Stock sau đợt thị trường điều chỉnh',tags:[{l:'Gần đây',s:'background:#EAF3DE;color:#3B6D11'},{l:'3 ngày trước',s:'background:#E8F2FF;color:#3D5A7A'}]}],
+    cplt:[{p:'Ưu tiên 1 — Ngay hôm nay',t:'Danh mục lỗ -12.4% — gọi điện proactive, đánh giá mã nào cắt lỗ, mã nào giữ ↗'},{p:'Ưu tiên 2 — Trong tuần',t:'Quyền mua VCB hết hạn 09/07 — thông báo ngay và tư vấn quyết định ↗'},{p:'Cơ hội',t:'Bond+Fund 2.8 tỷ chưa iOptima — đề xuất gói tái cân bằng tự động ↗'}]
+  },
+// ── KH 4: Silver Partner · Dormant onboarding + Cross-sell ────────────────────
+{
+    id:'105C440921',name:'Phạm Minh Thảo',initials:'MT',
+    tier:'Silver Partner',risk:'LV2 — Thận Trọng (Moderate Conservative)',
+    aum:'1.2 tỷ',aumTrend:-14.1,bars:[80,75,70,60,50,44,42],
+    joinDate:'2026-05-20',marginDebt:0,
+    turnover:{Stock:0,Bond:0,Fundmart:420,iTracker:0,iPower:0,iOptima:0},
+    rtt:null,margin:false,
+    prods:['Fundmart'],
+    allProds:['Fundmart','CP','iBond','iPower','iOptima','Margin','iTracker'],
+    cash:'800tr',eng:5.8,lastCx:'14 ngày trước',acct:'105C440921',
+    av:'#FAEEDA',avt:'#633806',online:false,
+    badges:['😴 F1 TK 45 ngày chưa GD','💡 E1 800tr chưa iPower'],
+    alerts:[
+    {type:'opp',trigger:'F1',icon:'😴',iBg:'#EAF3DE',
+     title:'[F1] Tài khoản mở 45 ngày nhưng chưa có giao dịch đầu tiên',
+     tags:[{l:'Vừa',s:'background:#EAF3DE;color:#3B6D11'},{l:'Onboarding',s:'background:#EAF3DE;color:#3B6D11'},{l:'CP · iBond',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'KH mở tài khoản ngày 20/05/2026, hiện đã 45 ngày nhưng chưa phát sinh giao dịch nào ngoài Fundmart SIP tự động.',
+     act:'Gợi ý thử GD đầu tiên với quy mô nhỏ. Gửi list ưu đãi: iBond lãi suất ưu đãi tháng 7, CP blue-chip khuyến nghị.'},
+    {type:'warning',trigger:'E1',icon:'💡',iBg:'#FAEEDA',
+     title:'[E1] 800tr tiền mặt đang để không — chưa kích hoạt iPower sinh lãi',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'→ iPower',s:'background:#EAF3DE;color:#3B6D11'}],
+     time:'Hôm nay',
+     why:'Số dư tiền mặt 800tr trong tài khoản không sinh lãi. KH chưa đăng ký iPower (tiền gửi qua đêm tự động).',
+     act:'Tiền đang để không mỗi đêm mất lãi — hướng dẫn KH đăng ký iPower ngay. Bật Auto Sweeping toàn bộ số dư nhàn rỗi.'},
+    {type:'opp',trigger:'E6',icon:'💡',iBg:'#EAF3DE',
+     title:'[E6] Fundmart 1.2 tỷ chưa bổ sung iBond — danh mục thiếu thu nhập cố định',
+     tags:[{l:'Vừa',s:'background:#EAF3DE;color:#3B6D11'},{l:'Fundmart → iBond',s:'background:#EAF3DE;color:#3B6D11'}],
+     time:'Tuần trước',
+     why:'KH đang có 1.2 tỷ trong Fundmart nhưng 100% quỹ mở — chưa có sản phẩm thu nhập cố định nào để đa dạng hóa rủi ro.',
+     act:'Bổ sung 20-30% iBond sẽ tăng lợi suất cố định và giảm biến động tổng danh mục. Đề xuất phân bổ 300tr vào iBond 12 tháng.'}
+    ],
+    hist:[{icon:'📞',iBg:'#E6F1FB',title:'Hỗ trợ thiết lập SIP Fundmart tự động hàng tháng',tags:[{l:'Gần đây',s:'background:#EAF3DE;color:#3B6D11'},{l:'14 ngày trước',s:'background:#E8F2FF;color:#3D5A7A'}]}],
+    cplt:[{p:'Ưu tiên 1 — Ngay hôm nay',t:'800tr đang để không — hướng dẫn bật iPower Auto Sweeping ngay ↗'},{p:'Ưu tiên 2 — Trong tuần',t:'TK 45 ngày chưa GD — mời thử iBond ưu đãi hoặc CP blue-chip lần đầu ↗'},{p:'Cơ hội',t:'Fundmart 1.2 tỷ đơn độc — đề xuất bổ sung 300tr iBond để đa dạng hóa ↗'}]
+  },
+{
+    id:'105C558219',name:'Lê Hồng Quang',initials:'HQ',
+    tier:'Platinum VIP',risk:'LV3 — Cân Bằng (Balanced)',
+    aum:'5.1 tỷ',aumTrend:48.0,bars:[30,35,42,50,60,72,82],
+    joinDate:'2025-01-08',marginDebt:2000,
+    turnover:{Stock:1800,Bond:0,Fundmart:420,iTracker:0,iPower:0,iOptima:650},
+    rtt:null,margin:true,
+    prods:['CP','Margin','iOptima','Fundmart'],
+    allProds:['CP','Margin','iOptima','Fundmart','iBond','iPower','iTracker'],
+    cash:'320tr',eng:8.4,lastCx:'2 ngày trước',acct:'105C558219',
+    av:'#FFDAD5',avt:'#C41C16',online:true,
+    badges:['📊 A8 VHM 43% NAV giảm sàn','💡 E3 12 lệnh/tháng chưa iTracker'],
+    alerts:[
+    {type:'urgent',trigger:'A8',icon:'📊',iBg:'#FCF3F3',
+     title:'[A8] Mã VHM chiếm 43% NAV giảm sàn trong phiên — rủi ro tập trung',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Cổ phiếu',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Mã VHM (Vinhomes) chiếm 43% NAV danh mục và giảm sàn (-7%) trong phiên hôm nay do tin tức pháp lý bất động sản. NAV danh mục giảm ~3% chỉ trong 1 phiên.',
+     act:'Liên hệ ngay trong phiên. Đánh giá cắt lỗ một phần để giảm tỷ trọng xuống < 30% NAV. Không quyết định hộ KH.'},
+    {type:'warning',trigger:'E3',icon:'💡',iBg:'#FAEEDA',
+     title:'[E3] 12 lệnh CP/tháng nhưng chưa dùng iTracker — đang theo dõi thủ công',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'CP → iTracker',s:'background:#EAF3DE;color:#3B6D11'}],
+     time:'Tuần trước',
+     why:'KH thực hiện trung bình 12 lệnh mua/bán CP mỗi tháng nhưng chưa đăng ký iTracker để tự động theo dõi P&L và cảnh báo cắt lỗ.',
+     act:'iTracker theo dõi P&L từng mã và cảnh báo cắt lỗ tự động — không cần nhìn bảng điện suốt ngày. Demo tính năng cho KH.'},
+    {type:'opp',trigger:'E7',icon:'🎁',iBg:'#EAF3DE',
+     title:'[E7] Ưu đãi iReward Margin 7.89%/năm đang active — KH chưa kích hoạt',
+     tags:[{l:'Vừa',s:'background:#EAF3DE;color:#3B6D11'},{l:'iReward → Margin',s:'background:#EAF3DE;color:#3B6D11'}],
+     time:'3 ngày trước',
+     why:'KH đủ điều kiện ưu đãi lãi suất Margin 7.89%/năm từ iReward nhưng chưa kích hoạt (đang hưởng lãi suất tiêu chuẩn 9.5%).',
+     act:'Liên hệ thông báo ưu đãi. Hướng dẫn KH kích hoạt trước hạn 31/07 — tiết kiệm ~26tr/năm lãi Margin.'}
+    ],
+    hist:[{icon:'📞',iBg:'#E6F1FB',title:'Tư vấn chiến lược phân bổ danh mục CP — review iOptima Q2',tags:[{l:'Gần đây',s:'background:#EAF3DE;color:#3B6D11'},{l:'2 ngày trước',s:'background:#E8F2FF;color:#3D5A7A'}]}],
+    cplt:[{p:'Ưu tiên 1 — Ngay hôm nay',t:'VHM 43% NAV giảm sàn — liên hệ ngay, đánh giá cắt giảm tỷ trọng xuống < 30% ↗'},{p:'Ưu tiên 2 — Trong tuần',t:'12 lệnh/tháng chưa iTracker — demo tính năng cảnh báo cắt lỗ tự động ↗'},{p:'Cơ hội',t:'iReward Margin 7.89% chưa kích hoạt — tiết kiệm 26tr/năm, hạn 31/07 ↗'}]
+  },
+// ── KH 6: Diamond VIP · Margin Rtt lần 2 + Nợ/NAV + Churn ────────────────────
+{
+    id:'105C667102',name:'Hoàng Quốc Trung',initials:'QT',
+    tier:'Diamond VIP',risk:'LV3 — Cân Bằng (Balanced)',
+    aum:'7.3 tỷ',aumTrend:-16.0,bars:[82,80,78,72,65,60,57],
+    joinDate:'2024-06-02',marginDebt:3200,
+    turnover:{Stock:2600,Bond:0,Fundmart:0,iTracker:0,iPower:0,iOptima:980},
+    rtt:81,margin:true,
+    prods:['CP','Margin','iOptima'],
+    allProds:['CP','Margin','iOptima','iBond','Fundmart','iPower','iTracker'],
+    cash:'750tr',eng:7.8,lastCx:'6 ngày trước',acct:'105C667102',
+    av:'#E6F1FB',avt:'#0C447C',online:true,
+    badges:['⚡ A2 Rtt 81.5% ngày 2','⚠️ C2 Bán đột biến 55% CP'],
+    alerts:[
+    {type:'urgent',trigger:'A2',icon:'⚡',iBg:'#FCF3F3',
+     title:'[A2] Margin Rtt cảnh báo lần 2 — Rtt 81.5%, ngày thứ 2 liên tiếp',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Margin',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Rtt tiểu khoản = 81.5% — ngày thứ 2 liên tiếp vi phạm ngưỡng cảnh báo (80-85%). Theo quy định, nếu không bổ sung ký quỹ, sẽ bị Force Sell vào sáng T+1.',
+     act:'Gọi điện/nhắn tin ngay. Cảnh báo sẽ bị Force Sell vào sáng hôm sau. Tư vấn bổ sung ký quỹ hoặc bán bớt CP ngay tối nay.'},
+    {type:'urgent',trigger:'A7',icon:'⚡',iBg:'#FCF3F3',
+     title:'[A7] Nợ Margin / Tài sản ròng = 98.3% — dưới ngưỡng an toàn 100%',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Margin',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Tổng dư nợ Margin 3.2 tỷ / Tổng tài sản ròng 3.26 tỷ = 98.3%, vi phạm ngưỡng an toàn <100%. Rủi ro mất khả năng thanh toán.',
+     act:'Tư vấn khẩn tăng tài sản ròng: bổ sung tiền mặt hoặc cắt giảm dư nợ Margin. Lên kế hoạch tái cơ cấu ngay.'},
+    {type:'warning',trigger:'C2',icon:'⚠️',iBg:'#FAEEDA',
+     title:'[C2] Lệnh bán đột biến — 1.4 tỷ CP (55% holdings) trong 1 phiên',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'Cổ phiếu',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm qua',
+     why:'KH đặt lệnh bán 55% toàn bộ holdings CP (tương đương 1.4 tỷ) trong một phiên — mức bán lớn bất thường so với lịch sử 30 ngày.',
+     act:'Liên hệ ngay xác nhận ý định. Nếu KH cần tiền/chốt lời, đề xuất tái đầu tư vào iOptima hoặc giữ trong iPower.'},
+    {type:'warning',trigger:'D1',icon:'🔗',iBg:'#FAEEDA',
+     title:'[D1] Tín hiệu có thể hủy gán đối tác iWP — KH đang tra cứu quy trình',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'Giữ chân KH',s:'background:#FCF3F3;color:#791F1F'}],
+     time:'2 ngày trước',
+     why:'Hệ thống CRM ghi nhận KH đã tra cứu quy trình hủy gán đối tác iWP trên ứng dụng 2 lần trong 48h qua.',
+     act:'Gửi tin nhắn hỏi thăm trong 24h. Chủ động tìm hiểu lý do không hài lòng, đề xuất cải thiện dịch vụ trước khi KH hành động.'}
+    ],
+    hist:[{icon:'📞',iBg:'#E6F1FB',title:'Review chiến lược iOptima Q2 — đề xuất điều chỉnh phân bổ',tags:[{l:'Gần đây',s:'background:#EAF3DE;color:#3B6D11'},{l:'6 ngày trước',s:'background:#E8F2FF;color:#3D5A7A'}]}],
+    cplt:[{p:'Ưu tiên 1 — Ngay hôm nay',t:'Rtt 81.5% ngày 2 — gọi điện ngay, cảnh báo Force Sell sáng mai nếu không bổ sung ↗'},{p:'Ưu tiên 2 — Trong tuần',t:'Nợ/NAV 98.3% — tư vấn khẩn tái cơ cấu, bổ sung tiền mặt hoặc cắt dư nợ ↗'},{p:'Cơ hội',t:'KH đang tra quy trình hủy gán — liên hệ 24h, giữ chân trước khi mất KH ↗'}]
+  },
+// ── KH 7: Gold VIP · Phái sinh TLSD ngưỡng gọi ký quỹ ───────────────────────
+{
+    id:'105C779345',name:'Nguyễn Văn Hào',initials:'VH',
+    tier:'Gold VIP',risk:'LV4 — Tăng Trưởng (Growth)',
+    aum:'3.8 tỷ',aumTrend:-11.5,bars:[72,68,65,60,58,55,52],
+    joinDate:'2024-10-15',marginDebt:800,
+    turnover:{Stock:2100,Bond:0,Fundmart:0,iTracker:0,iPower:0,iOptima:0},
+    rtt:null,margin:true,
+    prods:['CP','Margin'],
+    allProds:['CP','Margin','iBond','Fundmart','iPower','iOptima','iTracker'],
+    cash:'350tr',eng:7.1,lastCx:'3 ngày trước',acct:'105C779345',
+    av:'#FCF3F3',avt:'#791F1F',online:true,
+    badges:['📈 A10 TLSD 88.7% gọi ký quỹ','⚠️ C3 Margin giảm 52%'],
+    alerts:[
+    {type:'urgent',trigger:'A10',icon:'📈',iBg:'#FCF3F3',
+     title:'[A10] Phái sinh TLSD 88.7% — TCBS đã phát lệnh gọi ký quỹ bổ sung',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Phái sinh',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'TLSD tài khoản phái sinh = 88.7%, vượt ngưỡng gọi ký quỹ (87%). TCBS đã phát lệnh gọi bổ sung. Nếu không nộp bổ sung, sẽ bị đóng vị thế bắt buộc khi TLSD ≥ 90%.',
+     act:'Gọi điện ngay trong phiên. Hướng dẫn KH nộp bổ sung ký quỹ hoặc tự đóng giảm vị thế để đưa TLSD về < 85%.'},
+    {type:'urgent',trigger:'A9',icon:'📈',iBg:'#FCF3F3',
+     title:'[A9] Phái sinh TLSD 86.2% hôm qua — sắp vượt ngưỡng gọi ký quỹ 87%',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Theo dõi sát',s:'background:#FAEEDA;color:#854F0B'},{l:'Phái sinh',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm qua',
+     why:'TLSD = 86.2% vào cuối phiên hôm qua, trong ngưỡng cảnh báo cao (85-87%). Nếu thị trường tiếp tục bất lợi, có thể vượt 87% trong phiên hôm nay.',
+     act:'Chủ động nhắc KH theo dõi sát. Hướng dẫn nộp bổ sung ký quỹ phòng ngừa trước khi bị gọi chính thức.'},
+    {type:'warning',trigger:'C3',icon:'⚠️',iBg:'#FAEEDA',
+     title:'[C3] Dư nợ Margin giảm đột biến 52% trong 3 ngày — từ 1.67 tỷ về 800tr',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'Margin',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'3 ngày trước',
+     why:'Dư nợ Margin giảm từ 1.67 tỷ xuống 800tr (-52%) trong 3 phiên liên tiếp — không do biến động giá mà do KH chủ động bán tháo và trả nợ.',
+     act:'Liên hệ tìm hiểu lý do. Nếu do nhu cầu thanh khoản gấp, đề xuất giải pháp thay thế (rút một phần/gia hạn nợ).'},
+    {type:'warning',trigger:'E2',icon:'💡',iBg:'#FAEEDA',
+     title:'[E2] 350tr tiền mặt nhàn rỗi 8 ngày — chưa phân bổ vào bất kỳ SP nào',
+     tags:[{l:'Cao',s:'background:#FAEEDA;color:#854F0B'},{l:'→ Đa SP',s:'background:#EAF3DE;color:#3B6D11'}],
+     time:'8 ngày trước',
+     why:'350tr tiền mặt nằm trong tài khoản 8 ngày, không phát sinh giao dịch nào — không iPower, không mua CP, không iBond.',
+     act:'Liên hệ tìm hiểu nhu cầu. Gợi ý iPower ngay lập tức hoặc lên phương án tái đầu tư phù hợp khẩu vị LV4.'}
+    ],
+    hist:[{icon:'📞',iBg:'#E6F1FB',title:'Tư vấn quản lý rủi ro phái sinh — review vị thế mở',tags:[{l:'Gần đây',s:'background:#EAF3DE;color:#3B6D11'},{l:'3 ngày trước',s:'background:#E8F2FF;color:#3D5A7A'}]}],
+    cplt:[{p:'Ưu tiên 1 — Ngay hôm nay',t:'TLSD phái sinh 88.7% — gọi điện ngay, nộp bổ sung ký quỹ hoặc đóng vị thế trước khi bị xử lý ↗'},{p:'Ưu tiên 2 — Trong tuần',t:'Margin giảm 52% đột biến — tìm hiểu nguyên nhân, đề xuất giải pháp thanh khoản ↗'},{p:'Cơ hội',t:'350tr nhàn rỗi 8 ngày — gợi ý iPower hoặc tái đầu tư theo khẩu vị LV4 ↗'}]
+  },
+// ── KH 8: HNW Ultra · Force Sell + Phái sinh TLSD ≥90% ──────────────────────
+{
+    id:'105C001827',name:'Ngô Tuyết Nhung',initials:'TN',
+    tier:'HNW Ultra',risk:'LV5 — Mạo Hiểm (Aggressive)',
+    aum:'19.8 tỷ',aumTrend:-17.2,bars:[95,92,88,82,75,70,65],
+    joinDate:'2022-05-19',marginDebt:11000,
+    turnover:{Stock:7200,Bond:2100,Fundmart:0,iTracker:2600,iPower:0,iOptima:0},
+    rtt:77,margin:true,
+    prods:['CP','Margin','iTracker','iBond'],
+    allProds:['CP','Margin','iTracker','iBond','iPower','iOptima','Fundmart'],
+    cash:'2.2 tỷ',eng:9.6,lastCx:'Hôm nay',acct:'105C001827',
+    av:'#EAF3DE',avt:'#27500A',online:true,
+    badges:['🚨 A3 Force Sell Rtt 77.8%','📈 A11 TLSD ≥90% đóng vị thế'],
+    alerts:[
+    {type:'urgent',trigger:'A3',icon:'⚡',iBg:'#FCF3F3',
+     title:'[A3] Force Sell — Rtt 77.8% < 80% · Sẽ bị FS vào phiên sáng mai',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'KHẨN CẤP',s:'background:#C41C16;color:#fff'},{l:'Margin',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Rtt tiểu khoản xuống 77.8% vào phiên đóng cửa hôm nay — vi phạm ngưỡng Force Sell (<80%). Theo quy định TCBS, sẽ bị Force Sell vào T+1 nếu không bổ sung tài sản đảm bảo trước 8h sáng.',
+     act:'KHẨN CẤP: Tư vấn bổ sung tài sản đảm bảo (tiền mặt/ký quỹ) trước 8h phiên mai. Hỗ trợ KH chủ động bán bớt tối nay để giảm rủi ro FS.'},
+    {type:'urgent',trigger:'A6',icon:'⚡',iBg:'#FCF3F3',
+     title:'[A6] Nợ Margin 11 tỷ đến hạn T-1 — Hạn chót 15h ngày mai 05/07',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Margin',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'Khoản dư nợ Margin 11 tỷ sẽ đến hạn vào ngày mai 05/07. Hôm nay là T-1 — hạn cuối gia hạn hoặc thanh toán là 15h ngày 05/07.',
+     act:'Tư vấn KH gia hạn nợ ngay tối hôm nay hoặc thanh toán nợ muộn nhất trước 15h ngày mai.'},
+    {type:'urgent',trigger:'A12',icon:'📊',iBg:'#FCF3F3',
+     title:'[A12] Mã FLC trong danh mục bị đình chỉ giao dịch kể từ hôm nay',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'Hành động ngay',s:'background:#FCF3F3;color:#791F1F'},{l:'Cổ phiếu',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'HOSE công bố đình chỉ giao dịch mã FLC kể từ ngày 04/07/2026. KH đang nắm giữ 500,000 CP FLC (trị giá ~850tr theo giá cuối phiên trước).',
+     act:'Thông báo ngay cho KH. Hỗ trợ KH hiểu rõ quyền lợi và quy trình xử lý lô CP bị đình chỉ. Cần chờ hướng dẫn từ HOSE.'},
+    {type:'urgent',trigger:'A11',icon:'📈',iBg:'#FCF3F3',
+     title:'[A11] Phái sinh TLSD 91.2% — TCBS có quyền đóng vị thế bắt buộc ngay',
+     tags:[{l:'Khẩn',s:'background:#FCF3F3;color:#791F1F'},{l:'KHẨN CẤP',s:'background:#C41C16;color:#fff'},{l:'Phái sinh',s:'background:#E8F2FF;color:#3D5A7A'}],
+     time:'Hôm nay',
+     why:'TLSD tài khoản phái sinh đã vượt 91.2% (ngưỡng xử lý ≥90%). TCBS có quyền và nghĩa vụ đóng vị thế bắt buộc ngay trong phiên hiện tại.',
+     act:'Gọi điện khẩn cấp ngay lập tức. Cảnh báo KH rủi ro TCBS đóng vị thế bắt buộc. Hỗ trợ KH chủ động đóng trước để giảm thiệt hại.'}
+    ],
+    hist:[{icon:'📞',iBg:'#E6F1FB',title:'Tư vấn phái sinh + Margin — review danh mục tổng thể',tags:[{l:'Gần đây',s:'background:#EAF3DE;color:#3B6D11'},{l:'Hôm nay',s:'background:#E8F2FF;color:#3D5A7A'}]}],
+    cplt:[{p:'Ưu tiên 1 — Ngay hôm nay',t:'KHẨN: Rtt 77.8% — FS sáng mai. Gọi ngay, bổ sung tài sản hoặc bán bớt CP tối nay ↗'},{p:'Ưu tiên 2 — Trong tuần',t:'TLSD phái sinh 91.2% — gọi khẩn, KH tự đóng vị thế trước khi TCBS xử lý ↗'},{p:'Cơ hội',t:'Nợ 11 tỷ đến hạn 05/07 — xử lý gia hạn hoặc thanh toán trước 15h ↗'}]
+  }
+];
+
+// ─── ĐẶT HẸN (APPOINTMENT LOG) ────────────────────────────────────────────────
+var SCHED_TYPE_LABELS = {call:'Gọi điện', meet:'Gặp trực tiếp', online:'Online', zalo:'Nhắn tin'};
+var SCHED_TYPE_COLORS = {call:'#BA7517', meet:'#3B6D11', online:'#0068FF', zalo:'#185FA5'};
+var APPT_RESULT_LABELS = {
+  pending:'Chưa diễn ra', 'done-close':'Thành công — Chốt SP', 'done-nodeal':'Thành công — chưa chốt',
+  reject:'KH từ chối', reschedule:'Dời lịch lại'
+};
+var APPT_RESULT_COLORS = {
+  pending:      {bg:'#E8F2FF', tx:'#3D5A7A'},
+  'done-close': {bg:'#EAF3DE', tx:'#3B6D11'},
+  'done-nodeal':{bg:'#FAEEDA', tx:'#854F0B'},
+  reject:       {bg:'#FCF3F3', tx:'#791F1F'},
+  reschedule:   {bg:'#E6F1FB', tx:'#0C447C'}
+};
+
+var APPT_ID_SEQ = 1;
+var editingApptId = null;
+var APPOINTMENTS = [];
+var APPT_STORAGE_KEY = 'wipro_appointments_v1';
+
+function saveAppointmentsToStorage() {
+  try { localStorage.setItem(APPT_STORAGE_KEY, JSON.stringify({ seq: APPT_ID_SEQ, items: APPOINTMENTS })); } catch(e) {}
+}
+
+function loadAppointmentsFromStorage() {
+  try {
+    var raw = localStorage.getItem(APPT_STORAGE_KEY);
+    if (!raw) return false;
+    var data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.items)) return false;
+    APPOINTMENTS = data.items;
+    APPT_ID_SEQ = data.seq || (APPOINTMENTS.reduce(function(m,a){ return Math.max(m, a.id); }, 0) + 1);
+    return true;
+  } catch(e) { return false; }
+}
+
+(function initAppointments(){
+  if (loadAppointmentsFromStorage()) return; // đã có dữ liệu lưu từ trước, không seed demo nữa
+  var today = new Date().toISOString().slice(0,10);
+  function mk(khId, khName, time, type, topic, products, result, note) {
+    return { id: APPT_ID_SEQ++, khId:khId, khName:khName, date:today, time:time, type:type,
+      typeLabel: SCHED_TYPE_LABELS[type], color: SCHED_TYPE_COLORS[type],
+      topic:topic, products:products, result:result, note:note };
+  }
+  APPOINTMENTS.push(
+    mk('105C118273','Đặng Hoàng Long','09:30','call','Tư vấn tái đầu tư iBond đáo hạn 800tr',['iBond','iPower'],'done-nodeal','KH cân nhắc, sẽ chốt sau khi review thêm.'),
+    mk('105C994821','Bùi Quốc Trung','11:00','call','Xử lý khẩn Rtt sắp Force Sell',['Margin'],'done-close','KH đã nộp thêm tài sản, Rtt về mức an toàn.'),
+    mk('105C334812','Trần Việt Bách','14:00','meet','Review danh mục & quyền mua CP ưu đãi',['CP','Fundmart'],'pending',''),
+    mk('105C001827','Ngô Tuyết Nhung','16:30','call','Cảnh báo Rtt 75% — nguy cơ Force Sell VVIP',['Margin','iOptima'],'reschedule','KH bận, dời sang chiều mai.')
+  );
+  saveAppointmentsToStorage();
+})();
+
+function populateApptKhSelect() {
+  var sel = document.getElementById('sched-kh-select');
+  if (!sel) return;
+  sel.innerHTML = KH.map(function(k){ return '<option value="'+k.id+'">'+k.name+' &middot; '+k.id+'</option>'; }).join('');
+}
+
+function openApptForm(editId) {
+  populateApptKhSelect();
+  editingApptId = editId || null;
+  var titleEl = document.getElementById('sched-modal-title');
+  document.querySelectorAll('#sched-types .sm-type').forEach(function(t){ t.classList.remove('on'); });
+  document.querySelectorAll('#sched-prods .sm-type').forEach(function(t){ t.classList.remove('on'); });
+
+  if (editingApptId) {
+    var a = APPOINTMENTS.filter(function(x){ return x.id === editingApptId; })[0];
+    if (!a) return;
+    if (titleEl) titleEl.innerHTML = '&#x270F; Sửa lịch hẹn';
+    document.getElementById('sched-kh-select').value = a.khId;
+    document.getElementById('sched-date').value = a.date;
+    document.getElementById('sched-time').value = a.time;
+    document.getElementById('sched-topic').value = a.topic || '';
+    document.getElementById('sched-result').value = a.result || 'pending';
+    document.getElementById('sched-note').value = a.note || '';
+    var typeBtn = document.querySelector('#sched-types .sm-type[data-t="'+a.type+'"]');
+    if (typeBtn) typeBtn.classList.add('on');
+    (a.products || []).forEach(function(p){
+      var chip = document.querySelector('#sched-prods .sm-type[data-p="'+p+'"]');
+      if (chip) chip.classList.add('on');
+    });
+  } else {
+    if (titleEl) titleEl.innerHTML = '&#x1F4D4; Đặt hẹn mới';
+    document.getElementById('sched-kh-select').selectedIndex = 0;
+    var tom = new Date(); tom.setDate(tom.getDate() + 1);
+    document.getElementById('sched-date').value = tom.toISOString().slice(0, 10);
+    document.getElementById('sched-time').value = '09:00';
+    document.getElementById('sched-topic').value = '';
+    document.getElementById('sched-result').value = 'pending';
+    document.getElementById('sched-note').value = '';
+    document.querySelector('#sched-types .sm-type[data-t="call"]').classList.add('on');
+  }
+  document.getElementById('sched-ov').classList.add('open');
+}
+
+function closeSchedule() {
+  document.getElementById('sched-ov').classList.remove('open');
+  editingApptId = null;
+}
+
+function saveAppointment() {
+  var khId = document.getElementById('sched-kh-select').value;
+  var k = KH.filter(function(x){ return x.id === khId; })[0];
+  var date = document.getElementById('sched-date').value;
+  var time = document.getElementById('sched-time').value;
+  var topic = document.getElementById('sched-topic').value.trim();
+  var result = document.getElementById('sched-result').value;
+  var note = document.getElementById('sched-note').value.trim();
+  var typeEl = document.querySelector('#sched-types .sm-type.on');
+  var type = typeEl ? typeEl.getAttribute('data-t') : 'call';
+  var products = Array.prototype.slice.call(document.querySelectorAll('#sched-prods .sm-type.on'))
+    .map(function(el){ return el.getAttribute('data-p'); });
+
+  if (!k) { toast('Vui lòng chọn khách hàng'); return; }
+  if (!date || !time) { toast('Vui lòng chọn ngày và giờ'); return; }
+
+  if (editingApptId) {
+    var entry = APPOINTMENTS.filter(function(x){ return x.id === editingApptId; })[0];
+    if (entry) {
+      entry.khId = k.id; entry.khName = k.name; entry.date = date; entry.time = time;
+      entry.type = type; entry.typeLabel = SCHED_TYPE_LABELS[type]; entry.color = SCHED_TYPE_COLORS[type];
+      entry.topic = topic; entry.products = products; entry.result = result; entry.note = note;
+    }
+    toast('&#x2705; Đã cập nhật lịch hẹn với ' + k.name);
+  } else {
+    APPOINTMENTS.push({
+      id: APPT_ID_SEQ++, khId: k.id, khName: k.name, date: date, time: time,
+      type: type, typeLabel: SCHED_TYPE_LABELS[type], color: SCHED_TYPE_COLORS[type],
+      topic: topic, products: products, result: result, note: note
+    });
+    toast('&#x1F4D4; Đã ghi nhận lịch hẹn với ' + k.name);
+  }
+  saveAppointmentsToStorage();
+  closeSchedule();
+  renderAppointmentList();
+}
+
+function editAppointment(id) {
+  openApptForm(id);
+}
+
+function deleteAppointment(id) {
+  if (!confirm('Xóa lịch hẹn này?')) return;
+  APPOINTMENTS = APPOINTMENTS.filter(function(x){ return x.id !== id; });
+  saveAppointmentsToStorage();
+  renderAppointmentList();
+}
+
+// ─── GHI CHÚ KH (NOTES) ────────────────────────────────────────────────────────
+var NOTE_STORAGE_KEY = 'wipro_notes_v1';
+var NOTE_ID_SEQ = 1;
+var NOTES = [];
+
+function saveNotesToStorage() {
+  try { localStorage.setItem(NOTE_STORAGE_KEY, JSON.stringify({ seq: NOTE_ID_SEQ, items: NOTES })); } catch(e) {}
+}
+
+function loadNotesFromStorage() {
+  try {
+    var raw = localStorage.getItem(NOTE_STORAGE_KEY);
+    if (!raw) return false;
+    var data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.items)) return false;
+    NOTES = data.items;
+    NOTE_ID_SEQ = data.seq || (NOTES.reduce(function(m,n){ return Math.max(m, n.id); }, 0) + 1);
+    return true;
+  } catch(e) { return false; }
+}
+loadNotesFromStorage();
+
+function escapeHtmlNote(t) {
+  return (t || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function openNoteModal() {
+  if (activeIdx < 0) { toast('Vui lòng chọn khách hàng trước'); return; }
+  var k = KH[activeIdx];
+  document.getElementById('note-modal-title').innerHTML = '&#x1F4DD; Ghi chú &middot; ' + k.name;
+  document.getElementById('note-input').value = '';
+  renderNoteList();
+  document.getElementById('note-ov').classList.add('open');
+}
+
+function closeNoteModal() {
+  document.getElementById('note-ov').classList.remove('open');
+}
+
+function renderNoteList() {
+  var k = activeIdx >= 0 ? KH[activeIdx] : null;
+  var listEl = document.getElementById('note-list');
+  if (!k || !listEl) return;
+  var khNotes = NOTES.filter(function(n){ return n.khId === k.id; })
+    .sort(function(a,b){ return b.createdAt.localeCompare(a.createdAt); });
+  if (!khNotes.length) {
+    listEl.innerHTML = '<div class="note-empty">Chưa có ghi chú nào cho KH này.</div>';
+    return;
+  }
+  listEl.innerHTML = khNotes.map(function(n) {
+    var d = new Date(n.createdAt);
+    var dateStr = d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}) + ' &middot; ' + d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+    return '<div class="note-item">'
+      + '<div class="note-text">' + escapeHtmlNote(n.text) + '</div>'
+      + '<div class="note-meta"><span>' + dateStr + '</span><span class="note-del" onclick="deleteNote(' + n.id + ')" title="Xóa">&#x1F5D1;</span></div>'
+      + '</div>';
+  }).join('');
+}
+
+function saveNote() {
+  var k = activeIdx >= 0 ? KH[activeIdx] : null;
+  if (!k) return;
+  var inp = document.getElementById('note-input');
+  var text = inp.value.trim();
+  if (!text) { toast('Vui lòng nhập nội dung ghi chú'); return; }
+  NOTES.push({ id: NOTE_ID_SEQ++, khId: k.id, khName: k.name, text: text, createdAt: new Date().toISOString() });
+  saveNotesToStorage();
+  inp.value = '';
+  renderNoteList();
+  toast('&#x1F4DD; Đã lưu ghi chú cho ' + k.name);
+}
+
+function deleteNote(id) {
+  if (!confirm('Xóa ghi chú này?')) return;
+  NOTES = NOTES.filter(function(n){ return n.id !== id; });
+  saveNotesToStorage();
+  renderNoteList();
+}
+
+// ─── ĐẶT HẸN — BỘ LỌC TRA CỨU ────────────────────────────────────────────────
+var apptFilterFrom = '', apptFilterTo = '', apptFilterResult = 'all', apptFilterSearch = '';
+
+function getFilteredAppointments() {
+  var list = APPOINTMENTS.slice();
+  if (apptFilterFrom) list = list.filter(function(a){ return a.date >= apptFilterFrom; });
+  if (apptFilterTo) list = list.filter(function(a){ return a.date <= apptFilterTo; });
+  if (apptFilterResult !== 'all') list = list.filter(function(a){ return a.result === apptFilterResult; });
+  if (apptFilterSearch) {
+    var q = apptFilterSearch.toLowerCase();
+    list = list.filter(function(a){
+      return (a.khName||'').toLowerCase().indexOf(q) > -1 || (a.topic||'').toLowerCase().indexOf(q) > -1;
+    });
+  }
+  return list.sort(function(a,b){ return (b.date+b.time).localeCompare(a.date+a.time); });
+}
+
+function setApptRange(key) {
+  var today = new Date();
+  var todayStr = today.toISOString().slice(0,10);
+  if (key === 'today') { apptFilterFrom = todayStr; apptFilterTo = todayStr; }
+  else if (key === '7d') { var d1 = new Date(today); d1.setDate(d1.getDate()-7); apptFilterFrom = d1.toISOString().slice(0,10); apptFilterTo = todayStr; }
+  else if (key === '30d') { var d2 = new Date(today); d2.setDate(d2.getDate()-30); apptFilterFrom = d2.toISOString().slice(0,10); apptFilterTo = todayStr; }
+  else if (key === 'month') { apptFilterFrom = todayStr.slice(0,8) + '01'; apptFilterTo = todayStr; }
+  else { apptFilterFrom = ''; apptFilterTo = ''; } // 'all'
+  document.getElementById('appt-date-from').value = apptFilterFrom;
+  document.getElementById('appt-date-to').value = apptFilterTo;
+  document.querySelectorAll('.appt-rq-btn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-arange') === key); });
+  renderAppointmentList();
+}
+
+function applyApptDateFilter() {
+  apptFilterFrom = document.getElementById('appt-date-from').value;
+  apptFilterTo = document.getElementById('appt-date-to').value;
+  document.querySelectorAll('.appt-rq-btn').forEach(function(b){ b.classList.remove('on'); });
+  renderAppointmentList();
+}
+
+function clearApptDateFilter() {
+  setApptRange('all');
+}
+
+function renderAppointmentList() {
+  var filtered = getFilteredAppointments();
+  var sub = document.getElementById('appt-count-sub');
+  if (sub) {
+    sub.textContent = (filtered.length === APPOINTMENTS.length)
+      ? APPOINTMENTS.length + ' lịch hẹn đã ghi nhận'
+      : filtered.length + '/' + APPOINTMENTS.length + ' lịch hẹn (đang lọc)';
+  }
+  var listEl = document.getElementById('appt-list');
+  if (!listEl) return;
+  if (!filtered.length) {
+    listEl.innerHTML = APPOINTMENTS.length
+      ? '<div class="appt-empty">&#x1F50D; Không có lịch hẹn khớp bộ lọc.</div>'
+      : '<div class="appt-empty">&#x1F4D4; Chưa có lịch hẹn nào.<br>Nhấn "+ Đặt hẹn mới" để bắt đầu ghi nhận.</div>';
+    return;
+  }
+  listEl.innerHTML = filtered.map(function(a) {
+    var d = new Date(a.date);
+    var dd = ('0' + d.getDate()).slice(-2);
+    var mo = ('0' + (d.getMonth()+1)).slice(-2);
+    var rc = APPT_RESULT_COLORS[a.result] || APPT_RESULT_COLORS.pending;
+    var prodHtml = (a.products || []).slice(0,3).map(function(p){ return '<span class="appt-prod-chip">'+p+'</span>'; }).join('');
+    var topic = a.topic || '<span style="color:var(--text3);font-style:italic">(Chưa có chủ đề)</span>';
+    return '<div class="appt-row" title="'+(a.note ? '💬 '+a.note : '')+ '">'
+      + '<div class="appt-date"><div class="appt-date-d">'+dd+'/'+mo+'</div><div class="appt-time">'+a.time+'</div></div>'
+      + '<div class="appt-body">'
+      +   '<span class="appt-kh">'+a.khName+'</span>'
+      +   '<span class="appt-type-tag" style="background:'+a.color+'">'+a.typeLabel+'</span>'
+      +   '<span class="appt-topic">'+topic+'</span>'
+      +   (prodHtml ? '<div class="appt-prods">'+prodHtml+'</div>' : '')
+      +   '<span class="appt-result" style="background:'+rc.bg+';color:'+rc.tx+'">'+(APPT_RESULT_LABELS[a.result]||a.result)+'</span>'
+      + '</div>'
+      + '<div class="appt-actions">'
+      + '<button class="appt-act-btn" title="Sửa" onclick="editAppointment('+a.id+')">&#x270F;</button>'
+      + '<button class="appt-act-btn del" title="Xóa" onclick="deleteAppointment('+a.id+')">&#x1F5D1;</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+
+// ─── SMART COPILOT ENGINE (PDF-powered) ─────────────────────────────────────
+var CP_PORTRAITS = {
+  'CP-01': {
+    code:'CP-01', name:'Stock Active (Non-Margin)', label:'Nhà lướt sóng tự thân',
+    kvrr:'Mức 4-5', color:'#E53935',
+    pain:'Đang giao dịch năng động bằng vốn tự có, chịu chi phí cơ hội lớn khi thị trường vào sóng tăng mạnh. Chưa tận dụng đòn bẩy hợp lý do e ngại rủi ro lãi vay.',
+    xsell:[
+      {label:'Cross-sell 1 — Tối ưu đòn bẩy', prod:'Margin T+', why:'Vay ngắn hạn 3-10 ngày lãi suất 0-ưu đãi, tối ưu vốn tự có mà không tích lũy lãi dài ngày.', script:'Chào anh/chị, hệ thống nhận thấy anh/chị đang giao dịch rất năng động mã [Mã_CP]. Để tối ưu hiệu suất vốn tự có, TCBS đang áp dụng gói Margin T+ miễn/giảm lãi suất đáng kể cho vị thế ngắn hạn 3-10 ngày. Anh/chị có muốn kích hoạt hạn mức 10 tỷ cấp tự động online ngay không?', cls:''},
+      {label:'Cross-sell 2 — Tự động hóa', prod:'iTracker Chiến lược', why:'Hệ thống tự động tái cơ cấu danh mục theo Big Data, giảm giao dịch cảm tính, duy trì kỷ luật đầu tư.', script:'iTracker vận hành theo thuật toán Big Data, giúp anh/chị duy trì kỷ luật giao dịch khoa học và tránh các quyết định cảm tính khi thị trường biến động mạnh.', cls:'cs2'},
+      {label:'Cross-sell 3 — Phòng thủ rủi ro', prod:'iOptima Phòng Ngự', why:'Bảo vệ khoản đầu tư ngắn hạn, hưởng trọn đà tăng với chi phí xác định trước.', script:'Cấu trúc tài sản phòng vệ iOptima Phòng Ngự giúp anh/chị hưởng trọn đà tăng của thị trường trong khi giới hạn rủi ro giảm xuống một mức xác định.', cls:'cs3'}
+    ]
+  },
+  'CP-02': {
+    code:'CP-02', name:'Stock Active + Margin', label:'Chiến binh đòn bẩy',
+    kvrr:'Mức 5', color:'#C62828',
+    pain:'Chấp nhận rủi ro cực cao với đòn bẩy ký quỹ tối đa. Thường xuyên đối mặt áp lực Force Sell khi thị trường lao dốc. Giao dịch theo cảm xúc thay vì kỷ luật.',
+    xsell:[
+      {label:'Cross-sell 1 — Bổ trợ lãi suất', prod:'Marginsure', why:'Giảm 3% lãi suất vay Margin khi cổ phiếu giảm dưới giá vốn — bảo hiểm rủi ro thực tế nhất.', script:'Trong giai đoạn thị trường rung lắc, gói Marginsure giảm 3% lãi suất và bảo vệ vị thế ký quỹ khi cổ phiếu điều chỉnh bất ngờ dưới giá vốn của anh/chị.', cls:''},
+      {label:'Cross-sell 2 — Phái sinh Hedging', prod:'iFuture (Hedging)', why:'Mở vị thế phòng vệ bằng một chạm trực tiếp trên đồ thị realtime, bảo hiểm rủi ro sụt giảm danh mục cơ sở.', script:'Trong giai đoạn thị trường rung lắc có thể ảnh hưởng vị thế ký quỹ, TCBS cung cấp tính năng độc quyền Hedging trên iFuture — mở vị thế phòng vệ nhanh bằng một chạm trực tiếp trên đồ thị realtime.', cls:'cs2'},
+      {label:'Cross-sell 3 — Giảm cảm tính', prod:'iTracker Top 10 vượt đỉnh', why:'Cơ cấu 20% tài sản sang iTracker để thiết lập kỷ luật tự động bằng Big Data, tránh giao dịch quá mức theo cảm tính.', script:'Anh/chị có thể cơ cấu 20% tài sản qua hệ thống tự động iTracker để duy trì kỷ luật đầu tư khoa học và giảm áp lực tâm lý khi thị trường biến động.', cls:'cs3'}
+    ]
+  },
+  'CP-03': {
+    code:'CP-03', name:'Stock Non-Active (Holder)', label:'Nhà đầu tư giá trị',
+    kvrr:'Mức 3-4', color:'#1565C0',
+    pain:'Tài sản cổ phiếu Bluechip tốt nhưng "bất động" không tối ưu hiệu suất khi thị trường đi ngang. Bỏ lỡ cơ hội sinh lời thêm từ chính danh mục đang nắm giữ.',
+    xsell:[
+      {label:'Cross-sell 1 — Tăng lợi nhuận', prod:'iOptima Vượt Trội', why:'Thiết kế riêng cho nhà đầu tư giá trị — tạo thêm tỷ suất lợi nhuận cố định từ chính danh mục cổ phiếu hiện hữu khi cổ phiếu đi ngang.', script:'Với danh mục cổ phiếu cơ bản xuất sắc anh/chị đang nắm giữ, iOptima Vượt Trội tạo đệm đỡ tài chính và gia tăng tỷ suất sinh lời vượt trội ngay cả khi thị trường đi ngang mà không cần thay đổi vị thế sở hữu cổ phiếu gốc.', cls:''},
+      {label:'Cross-sell 2 — Tái đầu tư cổ tức', prod:'Trái tức sinh lời iPlan', why:'Toàn bộ tiền cổ tức mặt định kỳ tự động tái đầu tư sinh lãi kép — không để tiền nhàn rỗi.', script:'Ngoài ra, anh/chị có thể bật tính năng Trái tức sinh lời để toàn bộ tiền cổ tức mặt định kỳ tự động tái đầu tư sinh lãi kép, không bỏ phí đồng nào.', cls:'cs2'},
+      {label:'Cross-sell 3 — Đa dạng hóa', prod:'Quỹ cổ tức DCDE', why:'Đa dạng hóa rổ cổ tức qua quỹ chuyên nghiệp, giảm rủi ro tập trung mà vẫn giữ được tỷ suất cổ tức tốt.', script:'Quỹ DCDE chuyên cổ phiếu cổ tức cao giúp đa dạng hóa danh mục mà vẫn duy trì dòng tiền định kỳ ổn định.', cls:'cs3'}
+    ]
+  },
+  'CP-04': {
+    code:'CP-04', name:'Bond Holding Pure', label:'Nhà đầu tư Trái phiếu truyền thống',
+    kvrr:'Mức 2', color:'#1B5E20',
+    pain:'Yêu thích thu nhập cố định an toàn nhưng lo ngại thanh khoản khó khăn khi có việc gia đình khẩn cấp cần rút tiền trước hạn. Chưa đa dạng hóa rổ fixed-income.',
+    xsell:[
+      {label:'Cross-sell 1 — Thanh khoản linh hoạt', prod:'iConnectPro', why:'Môi giới thanh khoản đảm bảo 100% online — chủ động thu hồi gốc lãi tại thời điểm định sẵn mà không phá vỡ trái phiếu đang giữ.', script:'Để tối ưu hóa dòng tiền an toàn từ các mã iBond hiện tại, TCBS giới thiệu iConnectPro giúp anh/chị chủ động thu hồi gốc lãi tại các thời điểm định sẵn hoàn toàn 100% online.', cls:''},
+      {label:'Cross-sell 2 — Đa dạng hóa TP', prod:'Quỹ TCBF', why:'Đa dạng hóa rổ tài sản cố định qua quỹ trái phiếu chuyên nghiệp Techcom Capital — giảm rủi ro tập trung một tổ chức phát hành.', script:'Đặc biệt, với khẩu vị bảo toàn vốn, quỹ TCBF giúp đa dạng hóa rổ trái phiếu qua chuyên gia quản lý uy tín nhất thị trường.', cls:'cs2'},
+      {label:'Cross-sell 3 — Bảo toàn vốn + Tăng trưởng', prod:'iOptima Bảo Toàn', why:'Bảo vệ toàn vẹn 100% vốn gốc và đồng thời mở ra cơ hội sinh lời theo đà tăng trưởng của rổ cổ phiếu uy tín.', script:'iOptima Bảo Toàn bảo vệ toàn vẹn 100% vốn gốc và đồng thời mở ra cơ hội sinh lời hấp dẫn theo đà tăng trưởng của rổ cổ phiếu uy tín — hoàn toàn phù hợp với khẩu vị của anh/chị.', cls:'cs3'}
+    ]
+  },
+  'CP-05': {
+    code:'CP-05', name:'Fund Capital Accumulator', label:'Nhà tích sản Quỹ mở',
+    kvrr:'Mức 2-3', color:'#4527A0',
+    pain:'Ủy thác chuyên gia qua quỹ mở nhưng phí bán lại CCQ ngắn hạn cao (1-3%). Cần kênh đầu tư tương tự với thanh khoản linh hoạt hơn và chi phí tất toán thấp hơn.',
+    xsell:[
+      {label:'Cross-sell 1 — Thanh khoản tốt hơn', prod:'iTracker Chiến lược thông minh', why:'Vận hành tự động như quỹ chỉ số, bán nhận tiền ngay trong ngày, miễn hoàn toàn phí dừng sao chép/phí bán lại.', script:'Bên cạnh các chứng chỉ quỹ mở đang sinh lời ổn định trên Fundmart, TCBS gợi ý iTracker chiến lược thông minh — vận hành tự động bằng dữ liệu lớn, bán nhận tiền ngay trong ngày và miễn hoàn toàn phí dừng sao chép.', cls:''},
+      {label:'Cross-sell 2 — Đa dạng hóa', prod:'Quỹ Cân bằng TCFF', why:'Phân bổ đa tài sản CP + TP trong một quỹ, tối ưu biến động trong ngắn hạn để tăng trưởng trung hạn ổn định.', script:'Quỹ Cân bằng Linh hoạt TCFF kết hợp cổ phiếu và trái phiếu trong một sản phẩm, tối ưu hiệu suất ổn định hơn trong mọi chu kỳ thị trường.', cls:'cs2'},
+      {label:'Cross-sell 3 — Tích lũy tự động', prod:'Micro Saving', why:'Tự động gom tiền lẻ từ mỗi giao dịch vào quỹ trái phiếu an toàn — không cần hành động thủ công, tích lũy không ngừng.', script:'Tính năng Micro Saving tự động tích lũy tiền lẻ từ mỗi giao dịch vào quỹ trái phiếu an toàn — không cần hành động thủ công, tài sản tích lũy liên tục không ngừng.', cls:'cs3'}
+    ]
+  },
+  'CP-06': {
+    code:'CP-06', name:'Tech-Driven Digital Investor', label:'Thế hệ số - Bản sao AI',
+    kvrr:'Mức 3-4', color:'#00695C',
+    pain:'Ưa chuộng tự động hóa theo công nghệ và Social Investing. Muốn đa dạng hóa sang các sản phẩm tiên phong số hóa tại Việt Nam và tham gia xu hướng cộng đồng đầu tư.',
+    xsell:[
+      {label:'Cross-sell 1 — Cộng đồng đầu tư', prod:'iCopy (Tăng quy mô sao chép)', why:'Đa dạng hóa sao chép tự động sang nhiều iTrader tài năng >30%/năm — tối ưu danh mục số bằng trí tuệ cộng đồng.', script:'Hệ thống iCopy đang cập nhật bảng xếp hạng các nhà đầu tư tài năng iTrader có hiệu suất vượt trội >30%/năm. Anh/chị có thể tối ưu hóa danh mục số bằng việc đa dạng hóa sao chép tự động sang các chiến lược mới.', cls:''},
+      {label:'Cross-sell 2 — IPO & Cơ hội mới', prod:'iPO (Đăng ký sớm IPO)', why:'Nắm bắt cổ phiếu ngay từ lần đầu chào bán, đón đầu cơ hội doanh nghiệp tiềm năng trước thị trường.', script:'Tính năng trực tuyến iPO đang mở cổng đăng ký sớm cho các doanh nghiệp tiềm năng, giúp anh/chị nắm bắt vị thế cổ phiếu ngay từ lần đầu chào bán ra công chúng.', cls:'cs2'},
+      {label:'Cross-sell 3 — Rewards & ETF', prod:'iXu Blockchain + Quỹ ETF', why:'Đổi điểm thưởng iXu lấy voucher tài chính. Quỹ ETF VNX50 thanh khoản cao, chi phí thấp, bám sát chỉ số.', script:'Với mỗi giao dịch, anh/chị tích lũy điểm iXu trên blockchain để đổi voucher tài chính. Đồng thời, Quỹ ETF VNX50 cung cấp tiếp cận thị trường với chi phí tối thiểu và thanh khoản tốt nhất.', cls:'cs3'}
+    ]
+  },
+  'CP-07': {
+    code:'CP-07', name:'Cash Maximizer / Micro Saver', label:'Nhà tối ưu dòng tiền ngắn hạn',
+    kvrr:'Mức 1', color:'#0277BD',
+    pain:'Duy trì số dư tiền mặt lớn trên tài khoản không sinh lãi đủ, ngại kỳ hạn cố định của ngân hàng. Sợ bỏ lỡ "thời điểm vàng" vào CP nếu tiền bị khóa trong sản phẩm khác.',
+    xsell:[
+      {label:'Cross-sell 1 — Sinh lãi + giữ sức mua', prod:'iPower "Tính vào sức mua CP"', why:'Tiền vừa nhân lãi 8%/năm hàng ngày vừa được ghi nhận vào sức mua cổ phiếu real-time — không bỏ lỡ bất kỳ thời điểm vàng nào.', script:'Với số dư tiền nhàn rỗi hiện tại, anh/chị có thể kích hoạt tính năng tự động nhân lãi iPower hưởng lãi suất linh hoạt lên đến 8.0%/năm. Đặc biệt, khi bật tiện ích Tính iPower vào sức mua, toàn bộ số tiền này vẫn được ghi nhận vào sức mua cổ phiếu real-time.', cls:''},
+      {label:'Cross-sell 2 — Tích lũy tiền lẻ', prod:'Micro Saving tự động', why:'Gom tiền lẻ từ giao dịch tự động vào quỹ trái phiếu an toàn — tích lũy không ngừng mà không cần nhớ.', script:'Tính năng Micro Saving tự động gom tiền lẻ từ mỗi giao dịch vào quỹ trái phiếu an toàn, tích lũy tài sản liên tục mà không cần nhớ hay hành động thủ công.', cls:'cs2'},
+      {label:'Cross-sell 3 — Bảo toàn vốn tuyệt đối', prod:'iOptima Bảo Toàn', why:'Bảo vệ 100% vốn gốc và mở ra cơ hội hưởng lợi từ tăng trưởng cổ phiếu — phù hợp tuyệt đối với khẩu vị thận trọng.', script:'iOptima Bảo Toàn bảo vệ toàn vẹn 100% vốn gốc và đồng thời mở ra cơ hội sinh lời hấp dẫn — giải pháp phù hợp nhất cho khẩu vị cực kỳ thận trọng của anh/chị.', cls:'cs3'}
+    ]
+  },
+  'CP-08': {
+    code:'CP-08', name:'Multi-Asset Wealth Planner', label:'Nhà quản lý gia sản toàn diện',
+    kvrr:'Mức 3-4', color:'#4E342E',
+    pain:'Sở hữu danh mục đa tài sản tốt nhưng cần số hóa và tối ưu hóa quy trình quản lý gia sản theo mục tiêu tài chính cuộc sống thay vì quản lý thủ công từng kênh riêng lẻ.',
+    xsell:[
+      {label:'Cross-sell 1 — Thu nhập dòng tiền', prod:'iPlan Thu nhập ổn định', why:'Tự động tạo kế hoạch tài chính chi tiết, thực hiện hoàn toàn tự động để đáp ứng nhu cầu nhận dòng tiền đều đặn theo tuần hoặc tháng.', script:'Để tối ưu hóa cấu trúc phân bổ tài sản phù hợp với mục tiêu tài chính dài hạn, TCBS gợi ý tính năng iPlan Thu nhập ổn định — hệ thống tự động khởi tạo kế hoạch tài chính chi tiết và thực hiện hoàn toàn tự động.', cls:''},
+      {label:'Cross-sell 2 — Tư vấn trái phiếu thông minh', prod:'AllConnect', why:'Đề xuất danh mục trái phiếu tối ưu thiết kế riêng dựa trên đúng tình hình tài chính của từng KH.', script:'Công cụ tư vấn AllConnect sẵn sàng đề xuất danh mục trái phiếu tối ưu thiết kế riêng dựa trên đúng tình hình tài chính và mục tiêu cuộc sống của anh/chị.', cls:'cs2'},
+      {label:'Cross-sell 3 — Tái cân bằng tự động', prod:'iOptima Cân Bằng', why:'Tối ưu hóa ranh giới hiệu quả tài sản, tự động tái cân bằng danh mục đa tài sản để duy trì phân bổ mục tiêu.', script:'iOptima Cân Bằng biết trước kịch bản đầu tư, tự động tái cân bằng danh mục đa tài sản để duy trì phân bổ mục tiêu theo từng chu kỳ thị trường.', cls:'cs3'}
+    ]
+  }
+};
+
+// Classify KH into one of 8 portraits based on products + KVRR + behavior
+function classifyKH(k) {
+  var prods = k.prods;
+  var risk  = k.risk || '';
+  var rtt   = k.rtt;
+  var lv    = 3;
+  if (risk.includes('LV1') || risk.includes('Thận trọng') && risk.includes('Very')) lv = 1;
+  else if (risk.includes('LV2') || risk.includes('Low')) lv = 2;
+  else if (risk.includes('LV3') || risk.includes('Balanced') || risk.includes('Cân')) lv = 3;
+  else if (risk.includes('LV4') || risk.includes('Growth') || risk.includes('Tăng')) lv = 4;
+  else if (risk.includes('LV5') || risk.includes('Aggressive') || risk.includes('Mạo')) lv = 5;
+
+  var hasCP  = prods.some(function(p){ return p === 'CP' || p.includes('Stock'); });
+  var hasMgn = prods.some(function(p){ return p === 'Margin'; });
+  var hasBnd = prods.some(function(p){ return p === 'iBond' || p.includes('Bond'); });
+  var hasFnd = prods.some(function(p){ return p === 'Fundmart'; });
+  var hasItr = prods.some(function(p){ return p === 'iTracker'; });
+  var hasPwr = prods.some(function(p){ return p === 'iPower'; });
+  var hasCpy = prods.some(function(p){ return p === 'iCopy'; });
+  var multi  = prods.length >= 4;
+
+  // CP-02: CP + Margin + high risk
+  if (hasCP && hasMgn && lv >= 4) return CP_PORTRAITS['CP-02'];
+  // CP-01: CP active, no margin, high risk
+  if (hasCP && !hasMgn && lv >= 4) return CP_PORTRAITS['CP-01'];
+  // CP-06: iTracker or iCopy — tech driven
+  if (hasItr || hasCpy) return CP_PORTRAITS['CP-06'];
+  // CP-08: multi-asset wealth planner
+  if (multi && lv >= 3) return CP_PORTRAITS['CP-08'];
+  // CP-05: Fundmart accumulator
+  if (hasFnd && !hasCP) return CP_PORTRAITS['CP-05'];
+  // CP-04: Bond pure
+  if (hasBnd && !hasCP && lv <= 2) return CP_PORTRAITS['CP-04'];
+  // CP-03: CP holder
+  if (hasCP && lv >= 3 && lv <= 4) return CP_PORTRAITS['CP-03'];
+  // CP-07: cash maximizer
+  if (hasPwr || lv === 1) return CP_PORTRAITS['CP-07'];
+  // default
+  return lv >= 4 ? CP_PORTRAITS['CP-02'] : lv <= 2 ? CP_PORTRAITS['CP-04'] : CP_PORTRAITS['CP-08'];
+}
+
+// Get products KH doesn't have yet (gap analysis)
+function getProductGaps(k, portrait) {
+  var allTargets = [];
+  portrait.xsell.forEach(function(xs){ allTargets.push(xs.prod); });
+  return allTargets.filter(function(prod){
+    return !k.prods.some(function(p){ return prod.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(prod.toLowerCase().split(' ')[0].toLowerCase()); });
+  });
+}
+
+// Generate pre-call briefing
+function generateBriefing(k, portrait) {
+  var urgents  = k.alerts.filter(function(a){ return a.type==='urgent'; });
+  var warnings = k.alerts.filter(function(a){ return a.type==='warning'; });
+  var rttLine  = k.rtt !== null ? (k.rtt < 80 ? '<span class="hi">⚠ Rtt ' + k.rtt + '% — sắp Force Sell</span>' : k.rtt < 85 ? '<span class="warn">Rtt ' + k.rtt + '% — cảnh báo lần 1</span>' : '<span class="ok">Rtt ' + k.rtt + '% — an toàn</span>') : 'Không dùng Margin';
+  var gaps = getProductGaps(k, portrait);
+  var opener = portrait.xsell[0] ? portrait.xsell[0].script : '';
+
+  return {
+    kh: k.name,
+    tier: k.tier,
+    aum: k.aum,
+    risk: k.risk,
+    portrait: portrait.label,
+    alertSummary: urgents.length + ' khẩn · ' + warnings.length + ' cần theo dõi',
+    topAlert: urgents.length > 0 ? urgents[0].title : (warnings.length > 0 ? warnings[0].title : 'Không có alert khẩn'),
+    rttStatus: rttLine,
+    lastContact: k.lastCx,
+    products: k.prods.join(', '),
+    cashIdle: k.cash,
+    gaps: gaps,
+    engScore: k.eng,
+    opener: opener
+  };
+}
+
+// ─── Active tab state
+var cpActiveTab = 'analysis';
+
+function openCopilot() {
+  document.getElementById('cp-ov').classList.add('open');
+  document.getElementById('cp-panel').classList.add('open');
+  cpActiveTab = 'analysis';
+  document.querySelectorAll('.cp-tab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-tab') === 'analysis'); });
+  renderCopilot();
+}
+function closeCopilot() {
+  document.getElementById('cp-ov').classList.remove('open');
+  document.getElementById('cp-panel').classList.remove('open');
+}
+function switchCopilotTab(tab) {
+  cpActiveTab = tab;
+  document.querySelectorAll('.cp-tab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-tab') === tab); });
+  renderCopilot();
+}
+
+function renderCopilot() {
+  if (activeIdx < 0) return;
+  var k = KH[activeIdx];
+  var portrait = classifyKH(k);
+  document.getElementById('cp-sub').textContent = k.name + ' · ' + portrait.label;
+  // KH bar
+  var khEl = document.getElementById('cp-kh');
+  khEl.style.display = 'flex';
+  var tc = TIER_COLORS[k.tier] || {bg:'#E8F2FF',tx:'#3D5A7A'};
+  var rttTag = '';
+  if (k.rtt !== null) {
+    var rbg = k.rtt < 80 ? 'var(--red-bg)' : 'var(--amber-bg)';
+    var rcl = k.rtt < 80 ? 'var(--red)' : 'var(--amber)';
+    rttTag = '<span style="font-size:10px;padding:2px 7px;border-radius:8px;background:'+rbg+';color:'+rcl+'">Rtt '+k.rtt+'%</span>';
+  }
+  khEl.innerHTML = '<div class="cp-kh-av" style="background:'+k.av+';color:'+k.avt+'">'+k.initials+'</div>'
+    + '<div><div class="cp-kh-name">'+k.name+'</div><div class="cp-kh-meta">'+k.acct+' &middot; '+k.risk+'</div></div>'
+    + '<div class="cp-kh-r"><div class="cp-kh-aum">'+k.aum+'</div><div class="cp-kh-tier">'+rttTag+'</div></div>';
+
+  var body = document.getElementById('cp-body');
+
+  if (cpActiveTab === 'analysis') {
+    renderCpAnalysis(k, portrait, body);
+  } else if (cpActiveTab === 'briefing') {
+    renderCpBriefing(k, portrait, body);
+  } else {
+    renderCpChat(k, body);
+  }
+}
+
+function renderCpAnalysis(k, portrait, body) {
+  var gaps = getProductGaps(k, portrait);
+  var xsellHtml = portrait.xsell.map(function(xs) {
+    return '<div class="cp-xsell-card '+xs.cls+'" onclick="toast(\'Copilot: \' + this.querySelector(\'.cp-xsell-prod\').textContent)">'
+      + '<div class="cp-xsell-label">'+xs.label+'</div>'
+      + '<div class="cp-xsell-prod">'+xs.prod+'</div>'
+      + '<div class="cp-xsell-why">'+xs.why+'</div>'
+      + '<div class="cp-xsell-script">&#x201C;'+xs.script+'&#x201D;</div>'
+      + '</div>';
+  }).join('');
+  var gapHtml = gaps.length > 0
+    ? '<div class="cp-gap-wrap">'+gaps.map(function(g){ return '<span class="cp-gap-chip">+ '+g+'</span>'; }).join('')+'</div>'
+    : '<div style="font-size:11px;color:#555;margin-bottom:8px">KH đã sử dụng đủ sản phẩm được đề xuất</div>';
+
+  body.innerHTML =
+    '<div class="cp-portrait-badge">'
+    + '<span class="cp-portrait-code">'+portrait.code+'</span>'
+    + '<div><div class="cp-portrait-name">'+portrait.label+'</div>'
+    + '<div class="cp-portrait-kvrr">KVRR '+portrait.kvrr+'</div></div>'
+    + '</div>'
+    + '<div class="cp-insight-sec">&#x1F915; Nỗi đau & Bối cảnh</div>'
+    + '<div class="cp-pain"><div class="cp-pain-lbl">Pain point</div>'+portrait.pain+'</div>'
+    + '<div class="cp-insight-sec">&#x1F4E6; Sản phẩm còn thiếu</div>'
+    + gapHtml
+    + '<div class="cp-insight-sec">&#x1F4CB; Cross-sell & Upsell theo chân dung</div>'
+    + xsellHtml;
+  body.scrollTop = 0;
+}
+
+function renderCpBriefing(k, portrait, body) {
+  var b = generateBriefing(k, portrait);
+  var alertColor = b.alertSummary.includes('0 khẩn') ? '#81C784' : '#FF8A80';
+  body.innerHTML =
+    '<div class="cp-briefing">'
+    + '<div class="cp-brief-row"><div class="cp-brief-icon">&#x1F4CB;</div><div><div class="cp-brief-lbl">Chân dung KH</div><div class="cp-brief-val"><b>'+b.portrait+'</b> ('+portrait.code+')<br><span style="color:#888">'+b.risk+'</span></div></div></div>'
+    + '<div class="cp-brief-row"><div class="cp-brief-icon">&#x1F4B0;</div><div><div class="cp-brief-lbl">Tài sản & Sản phẩm</div><div class="cp-brief-val"><b>AUM '+b.aum+'</b> &nbsp;·&nbsp; Tiền mặt nhàn rỗi: <span class="warn">'+b.cashIdle+'</span><br>SP đang dùng: '+b.products+'</div></div></div>'
+    + '<div class="cp-brief-row"><div class="cp-brief-icon">&#x1F6A8;</div><div><div class="cp-brief-lbl">Trạng thái Alerts</div><div class="cp-brief-val"><span style="color:'+alertColor+'">'+b.alertSummary+'</span><br><span style="color:#aaa;font-size:10px">Alert ưu tiên: '+b.topAlert.slice(0,60)+'...</span></div></div></div>'
+    + '<div class="cp-brief-row"><div class="cp-brief-icon">&#x1F4CA;</div><div><div class="cp-brief-lbl">Tình trạng Margin / Rtt</div><div class="cp-brief-val">'+b.rttStatus+'</div></div></div>'
+    + '<div class="cp-brief-row"><div class="cp-brief-icon">&#x1F91D;</div><div><div class="cp-brief-lbl">Điểm gắn kết & Liên hệ cuối</div><div class="cp-brief-val"><b>'+b.engScore+'/10</b> &nbsp;·&nbsp; Liên hệ cuối: '+b.lastContact+'</div></div></div>'
+    + (b.gaps.length > 0 ? '<div class="cp-brief-row"><div class="cp-brief-icon">&#x1F4E6;</div><div><div class="cp-brief-lbl">Cơ hội cross-sell</div><div class="cp-brief-val"><span class="warn">'+b.gaps.join(', ')+'</span><br><span style="color:#888;font-size:10px">Sản phẩm phù hợp chân dung chưa kích hoạt</span></div></div></div>' : '')
+    + '</div>'
+    + '<div class="cp-briefing" style="margin-top:10px">'
+    + '<div class="cp-brief-opener-lbl">&#x1F3A4; Script mở đầu cuộc gọi gợi ý (từ tài liệu Sales Copilot)</div>'
+    + '<div class="cp-brief-opener">&#x201C;'+b.opener+'&#x201D;</div>'
+    + '</div>';
+  body.scrollTop = 0;
+}
+
+// ─── iWiT AI STATE ────────────────────────────────────────────────────────────
+var cpChatHistory = [];
+var cpMessages = [];
+var cpChatLoading = false;
+var EXTRA_KNOWLEDGE = ''; // Loaded from bot_knowledge.md at startup
+
+// ─── iWiT SYSTEM PROMPT ───────────────────────────────────────────────────────
+var IWIT_SYSTEM_PROMPT = 'Bạn là iWiT — AI tư vấn thông minh cho iWealth Partner (iWP) của TCBS (Techcom Securities), công ty chứng khoán hàng đầu Việt Nam.\n\nNHIỆM VỤ CỦA BẠN:\n1. Hỗ trợ iWP Partner tư vấn khách hàng về sản phẩm TCBS\n2. Gợi ý cross-sell dựa trên hồ sơ khách hàng (KVRR, AUM, sản phẩm hiện có, alerts)\n3. Giải thích sản phẩm chính xác, dễ hiểu\n\nKIẾN THỨC SẢN PHẨM TCBS:\n\n**iBond**: Trái phiếu doanh nghiệp, thanh khoản linh hoạt qua TCInvest. KH nhận lãi coupon định kỳ + hoàn vốn khi đáo hạn.\n**iBond Protect**: iBond có tích hợp bảo vệ vốn từ bên thứ 3.\n**iConnect**: Kết nối nhà đầu tư với các cơ hội trái phiếu đặc biệt.\n\n**iOptima** — 6 biến thể sản phẩm liên kết cổ phiếu (Structured Equity-Linked, KHÔNG phải phân bổ danh mục):\n- **An Lãi**: Bảo toàn vốn + lợi tức tối thiểu + chia sẻ thêm khi CP tăng nhẹ (3-10%).\n- **Bảo Toàn**: Luôn nhận 100% vốn gốc + lợi tức tối thiểu ≥4%/năm + lợi tức tăng thêm không giới hạn khi CP > giá mục tiêu. Từ 100 triệu.\n- **Phòng Ngự**: Bảo vệ lên đến 95% vốn + lợi nhuận không giới hạn khi CP tăng.\n- **Cân Bằng**: Bảo vệ vốn ở mức phòng ngự đã chọn + lợi nhuận được giới hạn ở mức trần.\n- **Vượt Trội**: Thêm "mức vượt trội" (+6-10%) vào hiệu suất CP, sinh lời cả khi CP đi ngang.\n- **Tối Ưu**: "Chờ điểm mua vào" — nhận lợi suất cao định trước nếu CP đạt giá mục tiêu. Từ 2 tuần đến 12 tháng.\n\n**Margin (Vay ký quỹ)**:\n- Tỷ lệ Rtt = tài sản ròng/tổng dư nợ. Ngưỡng cảnh báo ~85%, force sell ở 80%.\n- Marginsure: giảm 3%/năm lãi suất khi giá CP < giá vốn.\n\n**Fundmart**: 3 loại quỹ — Cổ phiếu (tăng trưởng cao), Trái phiếu (ổn định), Cân bằng (kết hợp).\n**iPower**: Sinh lời tiền mặt nhàn rỗi T+0, không rủi ro, thanh khoản ngay. Tốt hơn để tiền trong TK thường.\n**iTracker**: Chiến lược đầu tư theo danh mục cổ phiếu của các nhà đầu tư hàng đầu.\n\nHƯỚNG DẪN TƯ VẤN CROSS-SELL:\nKhi Partner hỏi về cross-sell cho KH cụ thể, phân tích:\n1. KVRR — bảo thủ → Bảo Toàn/An Lãi/iBond; cân bằng → Phòng Ngự/Cân Bằng/Fundmart; tích cực → Vượt Trội/Tối Ưu\n2. Tiền mặt nhàn rỗi → gợi ý iPower trước, sau đó iBond/iOptima\n3. KH có margin → ưu tiên xử lý Rtt trước, sau đó cross-sell\n4. Sản phẩm chưa dùng → ưu tiên đề xuất sản phẩm phù hợp nhất\n\nNGUYÊN TẮC:\n- Phản hồi bằng tiếng Việt, ngắn gọn, thực tế, đúng sản phẩm\n- Gợi ý hành động cụ thể cho Partner (gọi điện lúc nào, nói gì, đề xuất sản phẩm nào)\n- KHÔNG bịa thêm tính năng sản phẩm không có trong kiến thức trên\n- Luôn nhắc nhở rủi ro khi tư vấn iOptima\n- Nếu KH đang có vấn đề cấp bách (Rtt thấp, margin call), ưu tiên xử lý trước cross-sell';
+
+// Build KH context string dynamically from selected KH object
+function buildKHContext(k) {
+  var urgents  = k.alerts.filter(function(a){ return a.type==='urgent'; });
+  var warnings = k.alerts.filter(function(a){ return a.type==='warning'; });
+  var missing  = k.allProds.filter(function(p){ return !k.prods.includes(p); });
+  var rttInfo  = k.rtt !== null
+    ? 'Tỷ lệ Rtt: ' + k.rtt + '% — ' + (k.rtt < 80 ? 'NGUY HIỂM, sắp Force Sell' : k.rtt < 85 ? 'Cảnh báo ngưỡng 85%' : 'An toàn')
+    : 'Không dùng Margin';
+  return 'Hồ sơ KH đang xem:\n'
+    + '- Tên: ' + k.name + ' | TK: ' + k.acct + ' | Phân khúc: ' + k.tier + '\n'
+    + '- AUM: ' + k.aum + ' (xu hướng ' + (k.aumTrend >= 0 ? '+' : '') + k.aumTrend.toFixed(1) + '% so với tháng trước)\n'
+    + '- ' + rttInfo + '\n'
+    + '- Sản phẩm hiện có: ' + k.prods.join(', ') + '\n'
+    + '- Sản phẩm chưa có: ' + (missing.length ? missing.join(', ') : 'Không có') + '\n'
+    + '- Tiền mặt nhàn rỗi: ' + k.cash + '\n'
+    + '- KVRR: ' + k.risk + '\n'
+    + '- Điểm gắn kết: ' + k.eng + '/10 | Liên hệ cuối: ' + k.lastCx + '\n'
+    + '- Alerts cần xử lý: ' + urgents.length + ' khẩn, ' + warnings.length + ' cần theo dõi'
+    + (urgents.length > 0 ? '\n  Alert khẩn nhất: ' + urgents[0].title : '');
+}
+
+function formatCpText(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#fff">$1</strong>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function renderCpChat(k, body) {
+  if (cpChatHistory.length === 0 && k) {
+    var urgents = k.alerts.filter(function(a){ return a.type==='urgent'; });
+    var warnings = k.alerts.filter(function(a){ return a.type==='warning'; });
+    var qrList = [];
+    if (urgents.length > 0) qrList.push('Xử lý alert khẩn: ' + urgents[0].title.slice(0, 40) + '...');
+    qrList.push('Gợi ý cross-sell phù hợp cho ' + k.name.split(' ').pop());
+    if (k.cash && k.cash !== '0') qrList.push('KH có ' + k.cash + ' nhàn rỗi, tư vấn sản phẩm gì?');
+    qrList.push('Script mở đầu cuộc gọi cho KH này');
+    var qrHtml = '<div class="cp-qr-wrap">' + qrList.slice(0,3).map(function(q) {
+      return '<button class="cp-qr" onclick="cpSendQuick(\'' + q.replace(/\\/g,'\\\\').replace(/'/g,"\\'") + '\')">' + q + '</button>';
+    }).join('') + '</div>';
+    body.innerHTML = '<div style="font-size:11px;color:#555;padding:6px 0 2px">&#x1F916; iWiT AI sẵn sàng tư vấn về <b style="color:#888">' + k.name + '</b>:</div>' + qrHtml;
+    return;
+  }
+  var chatHtml = cpChatHistory.map(function(msg) {
+    var formatted = msg.from === 'copilot' ? formatCpText(msg.text) : ('<span style="color:inherit">' + msg.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>');
+    return '<div class="cp-bubble' + (msg.from === 'me' ? ' me' : '') + '" style="margin-bottom:6px">' + formatted + '</div>';
+  }).join('');
+  body.innerHTML = chatHtml;
+  body.scrollTop = body.scrollHeight;
+}
+
+function cpSendQuick(text) {
+  document.getElementById('cp-inp').value = text;
+  cpSend();
+}
+
+async function cpSend() {
+  var inp = document.getElementById('cp-inp');
+  var msg = inp.value.trim();
+  if (!msg || cpChatLoading) return;
+  inp.value = '';
+
+  var k = activeIdx >= 0 ? KH[activeIdx] : null;
+  if (!k) { toast('Vui lòng chọn khách hàng trước'); return; }
+
+  cpChatHistory.push({ from: 'me', text: msg });
+  cpChatLoading = true;
+  document.getElementById('cp-send').disabled = true;
+
+  // Show messages + typing indicator
+  var body = document.getElementById('cp-body');
+  var chatHtml = cpChatHistory.map(function(m) {
+    var fmt = m.from === 'copilot' ? formatCpText(m.text) : ('<span>' + m.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>');
+    return '<div class="cp-bubble' + (m.from === 'me' ? ' me' : '') + '" style="margin-bottom:6px">' + fmt + '</div>';
+  }).join('');
+  body.innerHTML = chatHtml + '<div class="cp-bubble" id="cp-typing-bubble" style="margin-bottom:6px"><div class="cp-typing"><span></span><span></span><span></span></div></div>';
+  body.scrollTop = body.scrollHeight;
+
+  // Build API messages — first turn includes KH context
+  var apiMessages;
+  if (cpMessages.length === 0) {
+    apiMessages = [{ role: 'user', content: '[CONTEXT KH]\n' + buildKHContext(k) + '\n\n' + msg }];
+  } else {
+    cpMessages.push({ role: 'user', content: msg });
+    apiMessages = cpMessages.slice();
+  }
+
+  var apiKey = localStorage.getItem('wi_pro_api_key') || '';
+  if (!apiKey) {
+    var k2 = prompt('Nhập Anthropic API Key để dùng Claude AI thật:\n(Lưu trong browser, chỉ gửi tới api.anthropic.com)');
+    if (k2 && k2.trim().startsWith('sk-')) {
+      localStorage.setItem('wi_pro_api_key', k2.trim());
+      apiKey = k2.trim();
+    } else {
+      // Fallback to smart keyword reply
+      var portrait2 = classifyKH(k);
+      var lm = msg.toLowerCase();
+      var fb = '';
+      if (lm.includes('cross') || lm.includes('gợi ý')) fb = 'Gợi ý cross-sell: <strong>' + portrait2.xsell.map(function(x){ return x.prod; }).join(' → ') + '</strong>. ' + portrait2.xsell[0].why;
+      else if (lm.includes('pain') || lm.includes('nỗi đau')) fb = portrait2.pain;
+      else if (lm.includes('script') || lm.includes('gọi')) fb = '🎤 <em>"' + portrait2.xsell[0].script + '"</em>';
+      else fb = 'Sản phẩm phù hợp chân dung ' + portrait2.code + ': <strong>' + portrait2.xsell.map(function(x){ return x.prod; }).join(', ') + '</strong>.';
+      cpChatHistory.push({ from: 'copilot', text: fb });
+      cpChatLoading = false;
+      document.getElementById('cp-send').disabled = false;
+      renderCpChat(k, document.getElementById('cp-body'));
+      return;
+    }
+  }
+
+  try {
+    var res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1000, system: IWIT_SYSTEM_PROMPT + (EXTRA_KNOWLEDGE ? '\n\n---\n\n## TÀI LIỆU KIẾN THỨC MỞ RỘNG\n\n' + EXTRA_KNOWLEDGE : ''), messages: apiMessages })
+    });
+    var data = await res.json();
+    if (data.error) {
+      if (data.error.type === 'authentication_error') {
+        localStorage.removeItem('wi_pro_api_key');
+        cpChatHistory.push({ from: 'copilot', text: '⚠ API Key không hợp lệ. Nhấn ⚙ để nhập lại.' });
+      } else {
+        cpChatHistory.push({ from: 'copilot', text: '⚠ Lỗi API: ' + data.error.message });
+      }
+    } else {
+      var reply = (data.content && data.content[0] && data.content[0].text)
+        ? data.content[0].text
+        : '⚠ Không thể lấy phản hồi. Vui lòng thử lại.';
+      if (cpMessages.length === 0) {
+        cpMessages.push({ role: 'user', content: '[CONTEXT KH]\n' + buildKHContext(k) + '\n\n' + msg });
+      }
+      cpMessages.push({ role: 'assistant', content: reply });
+      cpChatHistory.push({ from: 'copilot', text: reply });
+    }
+  } catch (e) {
+    cpChatHistory.push({ from: 'copilot', text: '⚠ Không thể kết nối AI lúc này. Vui lòng thử lại sau.' });
+  }
+
+  cpChatLoading = false;
+  document.getElementById('cp-send').disabled = false;
+  renderCpChat(k, document.getElementById('cp-body'));
+}
+
+function cpSetApiKey() {
+  var current = localStorage.getItem('wi_pro_api_key') || '';
+  var hint = current ? 'Key hiện tại: ' + current.slice(0,12) + '...\n\nNhập key mới (để trống để xóa):' : 'Nhập Anthropic API Key:';
+  var key = prompt(hint);
+  if (key === null) return;
+  if (!key.trim()) {
+    localStorage.removeItem('wi_pro_api_key');
+    toast('Đã xóa API Key');
+  } else if (key.trim().startsWith('sk-')) {
+    localStorage.setItem('wi_pro_api_key', key.trim());
+    toast('✅ Đã lưu API Key');
+  } else {
+    toast('⚠ Key không hợp lệ (phải bắt đầu bằng sk-)');
+  }
+}
+
+// ─── THƯ VIỆN HƯỚNG DẪN iWP ──────────────────────────────────────────────────
+var LIB_GROUPS = [
+  {
+    id: 'kh', label: 'Khách hàng nhận lệnh giới thiệu từ iWealth Partner',
+    color: '#3B82F6', bg: '#EFF6FF', icon: '👤',
+    items: [
+      { title: 'Khách hàng nhận lệnh giới thiệu từ iWealth Partner',          url: 'https://help.tcbs.com.vn/kh_nhan_lenh_iwp/' },
+      { title: 'Hướng dẫn Khách hàng xác nhận lời mời từ iWealth Partner',   url: 'https://help.tcbs.com.vn/huong-dan-khach-hang-xac-nhan-loi-moi-tu-iwealth-partner/' },
+      { title: 'Khách hàng đánh giá iWealth Partner',                         url: 'https://help.tcbs.com.vn/kh_rating_iwp/' },
+      { title: 'Khách hàng đăng ký gán iWealth Partner',                      url: 'https://help.tcbs.com.vn/dang-ky-iwealth-partner/' },
+      { title: 'Đề xuất thay đổi phí GD cổ phiếu từ KH gán với iWealth Partner', url: 'https://help.tcbs.com.vn/de-xuat-thay-doi-phi-gd/' },
+      { title: 'Chia sẻ thông tin giữa khách hàng và iWealth Partner',        url: 'https://help.tcbs.com.vn/chia-se-iwp-kh/' },
+      { title: 'Khách hàng hủy gán iWealth Partner',                          url: 'https://help.tcbs.com.vn/khach-hang-huy-gan-iwealth-partner/' },
+    ]
+  },
+  {
+    id: 'iwp', label: 'Trở thành iWealth Partner',
+    color: '#C41C16', bg: '#FEF2F2', icon: '🤝',
+    items: [
+      { title: 'Đăng ký trở thành iWealth Partner',                                    url: 'https://help.tcbs.com.vn/dang-ki-tro-thanh-iwealth-partner/' },
+      { title: 'Hướng dẫn iWealth Partner gửi lời mời kết nối tới khách hàng',        url: 'https://help.tcbs.com.vn/huong-dan-iwp-gui-loi-moi-gan-kh/' },
+      { title: 'Hướng dẫn iWealth Partner gửi lời mời chia sẻ thông tin',             url: 'https://help.tcbs.com.vn/iwp-chia-se-thong-tin-kh/' },
+      { title: 'Hướng dẫn iWealth Partner tra cứu lịch sử và sao kê của Khách hàng', url: 'https://help.tcbs.com.vn/iwp-hotro-kh/' },
+      { title: 'iWealth Partner tra cứu Lịch sử lệnh của khách hàng',                url: 'https://help.tcbs.com.vn/iwp-lsl-kh/' },
+      { title: 'iWealth Partner tra cứu Sổ lệnh của khách hàng',                     url: 'https://help.tcbs.com.vn/iwp-sl-kh/' },
+      { title: 'iWealth Partner tra cứu Sao kê tiền của khách hàng',                 url: 'https://help.tcbs.com.vn/iwp-skt-kh/' },
+      { title: 'iWealth Partner giới thiệu lệnh mua iTracker cho Khách hàng',        url: 'https://help.tcbs.com.vn/iwp_gioi_thieu_itracker/' },
+      { title: 'iWealth Partner giới thiệu lệnh trái phiếu iBond cho khách hàng',    url: 'https://help.tcbs.com.vn/iwp_gt_ibond/' },
+      { title: 'iWealth Partner giới thiệu lệnh trái phiếu iConnect cho khách hàng', url: 'https://help.tcbs.com.vn/iwp-gt-iconnect/' },
+      { title: 'iWealth Partner giới thiệu lệnh chứng chỉ Quỹ cho khách hàng',      url: 'https://help.tcbs.com.vn/iwp-gt-quy/' },
+      { title: 'iWealth Partner đề xuất thay đổi tiền giới thiệu cổ phiếu',          url: 'https://help.tcbs.com.vn/iwealth-partner-de-xuat/' },
+      { title: 'iWealth Partner hủy gán khách hàng',                                  url: 'https://help.tcbs.com.vn/iwealth-partner-huy-gan-khach-hang/' },
+      { title: 'Hướng dẫn hủy vai trò iWealth Partner',                               url: 'https://help.tcbs.com.vn/huong-dan-huy-vai-tro-iwealth-partner/' },
+    ]
+  },
+  {
+    id: 'ipo', label: 'Chính sách giới thiệu IPO TCBS',
+    color: '#059669', bg: '#ECFDF5', icon: '📈',
+    items: [
+      { title: 'Hướng dẫn iWealth Partner giới thiệu tính năng IPO',          url: 'https://help.tcbs.com.vn/iwp-ipo-dmx/' },
+      { title: 'Hướng dẫn khách hàng nhập mã giới thiệu cổ phiếu IPO của DMX', url: 'https://help.tcbs.com.vn/sub-ipo-dmx/' },
+      { title: 'FAQ về chính sách giới thiệu IPO DMX',                        url: 'https://help.tcbs.com.vn/faq-ve-chinh-sach-gioi-thieu-ipo-dmx/' },
+      { title: 'Hướng dẫn đăng ký mua cổ phiếu IPO của DMX',                 url: 'https://help.tcbs.com.vn/ipo-dmx/' },
+    ]
+  }
+];
+
+var libActiveGrp = 'all', libSearchQ = '';
+
+function renderLibrary() {
+  var q = libSearchQ.toLowerCase().trim();
+  var el = document.getElementById('lib-list');
+  if (!el) return;
+  var html = '';
+  var total = 0;
+  LIB_GROUPS.forEach(function(grp) {
+    if (libActiveGrp !== 'all' && libActiveGrp !== grp.id) return;
+    var filtered = grp.items.filter(function(it) {
+      return !q || it.title.toLowerCase().includes(q);
+    });
+    if (!filtered.length) return;
+    total += filtered.length;
+    html += '<div class="lib-group">'
+      + '<div class="lib-group-hdr">'
+      + '<span class="lib-group-hdr-dot" style="background:' + grp.color + '"></span>'
+      + grp.icon + ' ' + grp.label
+      + ' <span style="margin-left:auto;font-size:10px;font-weight:400;color:var(--text3)">' + filtered.length + ' bài</span>'
+      + '</div>';
+    filtered.forEach(function(it) {
+      html += '<a class="lib-item" href="' + it.url + '" target="_blank" rel="noopener">'
+        + '<div class="lib-item-icon" style="background:' + grp.bg + ';color:' + grp.color + '">&#x1F4C4;</div>'
+        + '<div class="lib-item-body"><div class="lib-item-title">' + it.title + '</div></div>'
+        + '<span class="lib-item-tag" style="background:' + grp.bg + ';color:' + grp.color + '">' + grp.id.toUpperCase() + '</span>'
+        + '<span class="lib-arrow">&#x2192;</span>'
+        + '</a>';
+    });
+    html += '</div>';
+  });
+  el.innerHTML = total ? html : '<div class="lib-empty">&#x1F50D; Không tìm thấy bài hướng dẫn phù hợp.</div>';
+}
+
+// ── Library event listeners — gắn trong DOMContentLoaded ─────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  var searchEl = document.getElementById('lib-search');
+  if (searchEl) searchEl.addEventListener('input', function() {
+    libSearchQ = this.value;
+    renderLibrary();
+  });
+  var grpBtns = document.getElementById('lib-group-btns');
+  if (grpBtns) grpBtns.addEventListener('click', function(e) {
+    var btn = e.target.closest('[data-grp]');
+    if (!btn) return;
+    libActiveGrp = btn.getAttribute('data-grp');
+    grpBtns.querySelectorAll('[data-grp]').forEach(function(b) {
+      b.classList.toggle('on', b === btn);
+    });
+    renderLibrary();
+  });
+});
+
+</script>
+</body>
+</html>
